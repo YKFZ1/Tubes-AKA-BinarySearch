@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tugas Besar AKA - Binary Search Data Penduduk BPS</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; padding: 24px; background: var(--bg); color: var(--text); }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    header h1 { margin: 0 0 8px; font-size: 1.5rem; color: var(--primary-dark); }
+    header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .card h2 { margin: 0 0 16px; font-size: 1.15rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+    select, input[type="number"], input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #0f172a; }
+    button.secondary:hover { background: #334155; }
+    .result-box {
+      background: #f1f5f9;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--success-bg);
+      color: var(--success-text);
+      margin-bottom: 14px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; border: 1px solid var(--border); text-align: center; }
+    th { background: #f1f5f9; font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Analisis Efisiensi Binary Search (Iteratif vs Rekursif)</h1>
+    <p>Studi Kasus: Pencarian Cepat Data Jumlah Penduduk per Wilayah (Dataset BPS / data.go.id Terurut) — Kompleksitas Waktu: <span class="badge">O(log n)</span></p>
+  </header>
+
+  <!-- PANEL IMPORT DATASET CSV BPS -->
+  <div class="card" style="margin-bottom: 20px;">
+    <h2>0. Sumber Data Kependudukan (CSV BPS / data.go.id)</h2>
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: center;">
+      <div>
+        <label for="csvFileInput">Upload File CSV Asli dari BPS (Kolom: Wilayah & Jumlah Penduduk):</label>
+        <input type="file" id="csvFileInput" accept=".csv" />
+        <div id="datasetStatus" class="status-pill">
+          Dataset Aktif: Data Bawaan BPS (35 Kab/Kota Jawa Tengah Terurut — 35 baris)
+        </div>
+      </div>
+      <div class="result-box" style="font-size: 0.85rem;">
+        <b>Cara Kerja Pra-Pemrosesan Data:</b><br>
+        Saat file <code>.csv</code> diunggah, aplikasi otomatis membaca nama wilayah & angka penduduk, membersihkan pemisah ribuan, lalu <b>mengurutkan data secara ascending (terkecil ke terbesar)</b> sebagai syarat mutlak algoritma <i>Binary Search</i>.
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- PANEL KONTROL PENGUJIAN -->
+    <div class="card">
+      <h2>1. Konfigurasi Pengujian</h2>
+      
+      <label for="methodSelect">Pilih Algoritma:</label>
+      <select id="methodSelect">
+        <option value="both">Keduanya (Iteratif vs Rekursif)</option>
+        <option value="iterative">Binary Search Iteratif</option>
+        <option value="recursive">Binary Search Rekursif</option>
+      </select>
+
+      <label for="dataModeSelect">Mode Ukuran Data (n):</label>
+      <select id="dataModeSelect">
+        <option value="exact_bps">Gunakan Jumlah Baris Asli Dataset BPS Saat Ini</option>
+        <option value="scaled">Skalakan Dataset BPS ke Ukuran Input (n) Tertentu</option>
+      </select>
+
+      <div id="customSizeBox" style="display: none;">
+        <label for="sizeInput">Ukuran Masukan / Jumlah Data Wilayah (n):</label>
+        <input type="number" id="sizeInput" value="1000" min="1" max="500000" />
+      </div>
+
+      <label for="caseSelect">Skenario Pencarian (Target):</label>
+      <select id="caseSelect">
+        <option value="worst">Worst Case (Data Ujung / Tidak Ditemukan)</option>
+        <option value="average">Average Case (Data Acak di Dalam Array)</option>
+        <option value="best">Best Case (Data Tepat di Indeks Tengah)</option>
+        <option value="manual">Input Manual Jumlah Penduduk</option>
+      </select>
+
+      <div id="manualBox" style="display: none;">
+        <label for="manualTarget">Masukkan Jumlah Penduduk yang Dicari:</label>
+        <input type="number" id="manualTarget" placeholder="Contoh: 1828573" />
+      </div>
+
+      <div class="btn-group">
+        <button onclick="runSingleTest()">Uji Ukuran Ini</button>
+        <button class="secondary" onclick="runFullBenchmark()">Jalankan Benchmark Grafik (n = 10 s.d. 100.000)</button>
+      </div>
+    </div>
+
+    <!-- HASIL PENCARIAN TUNGGAL -->
+    <div class="card">
+      <h2>2. Hasil Pencarian & Detail Data</h2>
+      <div id="singleResult" class="result-box">
+        Klik <b>"Uji Ukuran Ini"</b> untuk mencari data penduduk dari dataset BPS aktif, atau klik <b>"Jalankan Benchmark Grafik"</b> untuk membandingkan performa di berbagai ukuran input.
+      </div>
+      <div style="margin-top: 14px; font-size: 0.85rem; color: var(--muted);">
+        <b>Pratinjau 5 Data Terurut Pertama (Terkecil):</b>
+        <div id="previewList" style="margin-top: 4px; color: var(--text);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISUALISASI GRAFIK RUNNING TIME -->
+  <div class="card" style="margin-bottom: 20px;">
+    <h2>3. Grafik Perbandingan Running Time (Iteratif vs Rekursif)</h2>
+    <canvas id="runtimeChart" height="100"></canvas>
+  </div>
+
+  <!-- TABEL PERBANDINGAN RUNNING TIME -->
+  <div class="card">
+    <h2>4. Tabel Perbandingan Running Time</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Ukuran Input (n)</th>
+          <th>Skenario</th>
+          <th>Langkah (Operasi)</th>
+          <th>Iteratif (µs)</th>
+          <th>Rekursif (µs)</th>
+          <th>Lebih Cepat</th>
+        </tr>
+      </thead>
+      <tbody id="resultTableBody">
+        <tr>
+          <td colspan="6" style="color: var(--muted);">Belum ada data pengujian. Silakan jalankan pengujian di atas.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // Dataset Default BPS (35 Kabupaten/Kota di Jawa Tengah — Data Kependudukan BPS)
+  let activeBPSData = [
+    { wilayah: "Kota Magelang", penduduk: 122150 },
+    { wilayah: "Kota Salatiga", penduduk: 198971 },
+    { wilayah: "Kota Tegal", penduduk: 282781 },
+    { wilayah: "Kota Pekalongan", penduduk: 317524 },
+    { wilayah: "Kota Surakarta", penduduk: 526870 },
+    { wilayah: "Kab. Purworejo", penduduk: 788265 },
+    { wilayah: "Kab. Temanggung", penduduk: 808446 },
+    { wilayah: "Kab. Batang", penduduk: 828883 },
+    { wilayah: "Kab. Rembang", penduduk: 660166 },
+    { wilayah: "Kab. Kudus", penduduk: 874632 },
+    { wilayah: "Kab. Wonosobo", penduduk: 911288 },
+    { wilayah: "Kab. Karanganyar", penduduk: 955116 },
+    { wilayah: "Kab. Sukoharjo", penduduk: 932680 },
+    { wilayah: "Kab. Kendal", penduduk: 1052826 },
+    { wilayah: "Kab. Purbalingga", penduduk: 1027333 },
+    { wilayah: "Kab. Banjarnegara", penduduk: 1047226 },
+    { wilayah: "Kab. Sragen", penduduk: 992243 },
+    { wilayah: "Kab. Boyolali", penduduk: 1090129 },
+    { wilayah: "Kab. Wonogiri", penduduk: 1057087 },
+    { wilayah: "Kab. Pekalongan", penduduk: 1007384 },
+    { wilayah: "Kab. Blora", penduduk: 901621 },
+    { wilayah: "Kab. Demak", penduduk: 1240510 },
+    { wilayah: "Kab. Jepara", penduduk: 1221086 },
+    { wilayah: "Kab. Klaten", penduduk: 1284386 },
+    { wilayah: "Kab. Kebumen", penduduk: 1397555 },
+    { wilayah: "Kab. Pati", penduduk: 1359364 },
+    { wilayah: "Kab. Pemalang", penduduk: 1523622 },
+    { wilayah: "Kab. Grobogan", penduduk: 1492891 },
+    { wilayah: "Kab. Tegal", penduduk: 1654836 },
+    { wilayah: "Kota Semarang", penduduk: 1694743 },
+    { wilayah: "Kab. Magelang", penduduk: 1330656 },
+    { wilayah: "Kab. Banyumas", penduduk: 1828573 },
+    { wilayah: "Kab. Cilacap", penduduk: 2007829 },
+    { wilayah: "Kab. Brebes", penduduk: 2043077 },
+    { wilayah: "Kab. Semarang", penduduk: 1080648 }
+  ].sort((a, b) => a.penduduk - b.penduduk);
+
+  function renderPreview() {
+    const top5 = activeBPSData.slice(0, 5)
+      .map(d => `${d.wilayah} (${d.penduduk.toLocaleString("id-ID")})`)
+      .join(" • ");
+    document.getElementById("previewList").textContent = top5;
+  }
+  renderPreview();
+
+  // Parser File CSV BPS Otomatis
+  document.getElementById("csvFileInput").addEventListener("change", function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function (event) {
+      const text = event.target.result;
+      const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
+      const parsed = [];
+
+      // Deteksi delimiter (koma atau titik koma khas Excel Indonesia)
+      const delimiter = lines[0].includes(";") ? ";" : ",";
+
+      for (let i = 0; i < lines.length; i++) {
+        // Pecah kolom sambil mengabaikan koma di dalam tanda kutip
+        const cols = lines[i].split(new RegExp(`${delimiter}(?=(?:(?:[^"]*"){2})*[^"]*$)`)).map(c => c.replace(/^"|"$/g, "").trim());
+        if (cols.length < 2) continue;
+
+        let regionName = "";
+        let popValue = NaN;
+
+        // Cari kolom teks sebagai nama wilayah dan kolom numerik terbesar sebagai jumlah penduduk
+        for (let c = 0; c < cols.length; c++) {
+          const cleanNum = Number(cols[c].replace(/\./g, "").replace(/,/g, ""));
+          if (!isNaN(cleanNum) && cleanNum > 100) {
+            popValue = cleanNum;
+          } else if (cols[c].length > 2 && isNaN(Number(cols[c])) && !regionName) {
+            regionName = cols[c];
+          }
+        }
+
+        // Abaikan baris header atau baris "Jumlah / Total / Indonesia"
+        if (regionName && !isNaN(popValue) && !/^(jumlah|total|indonesia|provinsi|kabupaten\/kota)/i.test(regionName)) {
+          parsed.push({ wilayah: regionName, penduduk: popValue });
+        }
+      }
+
+      if (parsed.length > 0) {
+        // Wajib diurutkan ascending sebelum Binary Search
+        parsed.sort((a, b) => a.penduduk - b.penduduk);
+        activeBPSData = parsed;
+        document.getElementById("datasetStatus").textContent =
+          `Dataset Aktif: ${file.name} (${activeBPSData.length} wilayah terurut ascending)`;
+        renderPreview();
+      } else {
+        alert("Format CSV tidak terbaca. Pastikan CSV memiliki kolom Nama Wilayah dan angka Jumlah Penduduk.");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  // Mengatur tampilan input ukuran custom
+  document.getElementById("dataModeSelect").addEventListener("change", function () {
+    document.getElementById("customSizeBox").style.display = this.value === "scaled" ? "block" : "none";
+  });
+
+  document.getElementById("caseSelect").addEventListener("change", function () {
+    document.getElementById("manualBox").style.display = this.value === "manual" ? "block" : "none";
+  });
+
+  // Generator Dataset BPS Terurut Sesuai Ukuran n
+  function getDatasetForSize(n, useExact) {
+    if (useExact) return activeBPSData;
+    const dataset = [];
+    let currentPop = activeBPSData[0].penduduk;
+    for (let i = 0; i < n; i++) {
+      const sample = activeBPSData[i % activeBPSData.length];
+      currentPop += Math.floor(Math.random() * 50) + 15;
+      dataset.push({
+        wilayah: `${sample.wilayah} (Data #${i + 1})`,
+        penduduk: currentPop
+      });
+    }
+    return dataset;
+  }
+
+  // ALGORITMA 1: BINARY SEARCH ITERATIF
+  function binarySearchIterative(arr, target) {
+    let low = 0;
+    let high = arr.length - 1;
+    let steps = 0;
+
+    while (low <= high) {
+      steps++;
+      const mid = Math.floor((low + high) / 2);
+      if (arr[mid].penduduk === target) {
+        return { index: mid, steps: steps };
+      } else if (arr[mid].penduduk < target) {
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
+    }
+    return { index: -1, steps: steps };
+  }
+
+  // ALGORITMA 2: BINARY SEARCH REKURSIF
+  function binarySearchRecursive(arr, target, low = 0, high = arr.length - 1, steps = 0) {
+    if (low > high) {
+      return { index: -1, steps: steps };
+    }
+    steps++;
+    const mid = Math.floor((low + high) / 2);
+
+    if (arr[mid].penduduk === target) {
+      return { index: mid, steps: steps };
+    } else if (arr[mid].penduduk < target) {
+      return binarySearchRecursive(arr, target, mid + 1, high, steps);
+    } else {
+      return binarySearchRecursive(arr, target, low, mid - 1, steps);
+    }
+  }
+
+  function getTargetByScenario(dataset, scenario) {
+    const n = dataset.length;
+    if (scenario === "best") {
+      return dataset[Math.floor((n - 1) / 2)].penduduk;
+    } else if (scenario === "average") {
+      return dataset[Math.floor(n * 0.25)].penduduk;
+    } else if (scenario === "worst") {
+      return -1;
+    } else {
+      return Number(document.getElementById("manualTarget").value) || dataset[0].penduduk;
+    }
+  }
+
+  function measureExecutionTime(fn, runs = 10000) {
+    const start = performance.now();
+    let res;
+    for (let i = 0; i < runs; i++) {
+      res = fn();
+    }
+    const end = performance.now();
+    const avgMicroseconds = ((end - start) * 1000) / runs;
+    return { avgTime: avgMicroseconds, result: res };
+  }
+
+  const ctx = document.getElementById("runtimeChart").getContext("2d");
+  const runtimeChart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: [],
+      datasets: [
+        {
+          label: "Iteratif (µs)",
+          data: [],
+          borderColor: "#2563eb",
+          backgroundColor: "rgba(37, 99, 235, 0.1)",
+          borderWidth: 2,
+          tension: 0.2
+        },
+        {
+          label: "Rekursif (µs)",
+          data: [],
+          borderColor: "#dc2626",
+          backgroundColor: "rgba(220, 38, 38, 0.1)",
+          borderWidth: 2,
+          tension: 0.2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: { title: { display: true, text: "Ukuran Masukan (n)" } },
+        y: { title: { display: true, text: "Running Time Rata-Rata (µs)" }, beginAtZero: true }
+      }
+    }
+  });
+
+  function updateChartAndTable(records) {
+    const tbody = document.getElementById("resultTableBody");
+    tbody.innerHTML = "";
+
+    runtimeChart.data.labels = records.map(r => `n = ${r.n}`);
+    runtimeChart.data.datasets[0].data = records.map(r => r.iterTime);
+    runtimeChart.data.datasets[1].data = records.map(r => r.recTime);
+    runtimeChart.update();
+
+    records.forEach(r => {
+      const faster =
+        r.iterTime !== null && r.recTime !== null
+          ? r.iterTime < r.recTime ? "Iteratif" : "Rekursif"
+          : "-";
+      const row = `
+        <tr>
+          <td><b>${r.n.toLocaleString("id-ID")}</b></td>
+          <td>${r.scenario}</td>
+          <td>${r.steps} langkah</td>
+          <td>${r.iterTime !== null ? r.iterTime.toFixed(4) : "-"}</td>
+          <td>${r.recTime !== null ? r.recTime.toFixed(4) : "-"}</td>
+          <td><span class="badge">${faster}</span></td>
+        </tr>
+      `;
+      tbody.innerHTML += row;
+    });
+  }
+
+  function runSingleTest() {
+    const useExact = document.getElementById("dataModeSelect").value === "exact_bps";
+    const n = useExact ? activeBPSData.length : (parseInt(document.getElementById("sizeInput").value) || 1000);
+    const method = document.getElementById("methodSelect").value;
+    const scenario = document.getElementById("caseSelect").value;
+
+    const dataset = getDatasetForSize(n, useExact);
+    const target = getTargetByScenario(dataset, scenario);
+
+    let iterData = null;
+    let recData = null;
+
+    if (method === "iterative" || method === "both") {
+      iterData = measureExecutionTime(() => binarySearchIterative(dataset, target));
+    }
+    if (method === "recursive" || method === "both") {
+      recData = measureExecutionTime(() => binarySearchRecursive(dataset, target));
+    }
+
+    const searchRes = iterData ? iterData.result : recData.result;
+    const foundItem = searchRes.index !== -1 ? dataset[searchRes.index] : null;
+
+    document.getElementById("singleResult").innerHTML = `
+      <b>Ukuran Data (n):</b> ${n.toLocaleString("id-ID")} wilayah<br>
+      <b>Target Penduduk Dicari:</b> ${target === -1 ? "Tidak ada di array (Worst Case)" : target.toLocaleString("id-ID") + " jiwa"}<br>
+      <b>Status Pencarian:</b> ${foundItem ? `Ditemukan (${foundItem.wilayah} — Indeks ke-${searchRes.index})` : "Data tidak ditemukan"}<br>
+      <b>Jumlah Langkah Pengecekan:</b> ${searchRes.steps} kali (Teori maks: ⌈log₂(${n})⌉ = ${Math.ceil(Math.log2(n + 1))})<br>
+      <b>Waktu Iteratif:</b> ${iterData ? iterData.avgTime.toFixed(4) + " µs" : "Tidak dijalankan"}<br>
+      <b>Waktu Rekursif:</b> ${recData ? recData.avgTime.toFixed(4) + " µs" : "Tidak dijalankan"}
+    `;
+
+    updateChartAndTable([
+      {
+        n: n,
+        scenario: scenario.toUpperCase(),
+        steps: searchRes.steps,
+        iterTime: iterData ? iterData.avgTime : null,
+        recTime: recData ? recData.avgTime : null
+      }
+    ]);
+  }
+
+  function runFullBenchmark() {
+    const sizes = [10, 50, 100, 500, 1000, 5000, 10000, 50000, 100000];
+    const scenario = document.getElementById("caseSelect").value;
+    const method = document.getElementById("methodSelect").value;
+    const records = [];
+
+    sizes.forEach(n => {
+      const dataset = getDatasetForSize(n, false);
+      const target = getTargetByScenario(dataset, scenario);
+
+      const iterData =
+        method === "iterative" || method === "both"
+          ? measureExecutionTime(() => binarySearchIterative(dataset, target))
+          : null;
+      const recData =
+        method === "recursive" || method === "both"
+          ? measureExecutionTime(() => binarySearchRecursive(dataset, target))
+          : null;
+
+      const steps = iterData ? iterData.result.steps : recData.result.steps;
+
+      records.push({
+        n: n,
+        scenario: scenario.toUpperCase(),
+        steps: steps,
+        iterTime: iterData ? iterData.avgTime : null,
+        recTime: recData ? recData.avgTime : null
+      });
+    });
+
+    updateChartAndTable(records);
+  }
+</script>
+
+</body>
+</html>
