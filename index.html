@@ -39,7 +39,7 @@
     }
     .card h2 { margin: 0 0 16px; font-size: 1.15rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
     label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
-    select, input[type="number"], input[type="file"] {
+    select, input[type="text"], input[type="number"], input[type="file"] {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
@@ -123,7 +123,7 @@
     <!-- PANEL KONTROL PENGUJIAN -->
     <div class="card">
       <h2>1. Konfigurasi Pengujian</h2>
-      
+
       <label for="methodSelect">Pilih Algoritma:</label>
       <select id="methodSelect">
         <option value="both">Keduanya (Iteratif vs Rekursif)</option>
@@ -134,12 +134,12 @@
       <label for="dataModeSelect">Mode Ukuran Data (n):</label>
       <select id="dataModeSelect">
         <option value="exact_bps">Gunakan Jumlah Baris Asli Dataset BPS Saat Ini</option>
-        <option value="scaled">Skalakan Dataset BPS ke Ukuran Input (n) Tertentu</option>
+        <option value="scaled" selected>Skalakan Dataset BPS ke Ukuran Input (n) Tertentu</option>
       </select>
 
-      <div id="customSizeBox" style="display: none;">
-        <label for="sizeInput">Ukuran Masukan / Jumlah Data Wilayah (n):</label>
-        <input type="number" id="sizeInput" value="1000" min="1" max="500000" />
+      <div id="customSizeBox">
+        <label for="sizeInput">Ukuran Masukan (n), boleh banyak, pisahkan dengan koma:</label>
+        <input type="text" id="sizeInput" value="10, 50, 100, 500, 1000, 5000, 10000, 50000, 100000" placeholder="Contoh: 10, 50, 120, 300" />
       </div>
 
       <label for="caseSelect">Skenario Pencarian (Target):</label>
@@ -156,16 +156,16 @@
       </div>
 
       <div class="btn-group">
-        <button onclick="runSingleTest()">Uji Ukuran Ini</button>
-        <button class="secondary" onclick="runFullBenchmark()">Jalankan Benchmark Grafik (n = 10 s.d. 100.000)</button>
+        <button onclick="runTest()">Jalankan Benchmark Grafik</button>
+        <button class="secondary" onclick="resetResults()">Reset Grafik</button>
       </div>
     </div>
 
-    <!-- HASIL PENCARIAN TUNGGAL -->
+    <!-- HASIL PENCARIAN -->
     <div class="card">
       <h2>2. Hasil Pencarian & Detail Data</h2>
       <div id="singleResult" class="result-box">
-        Klik <b>"Uji Ukuran Ini"</b> untuk mencari data penduduk dari dataset BPS aktif, atau klik <b>"Jalankan Benchmark Grafik"</b> untuk membandingkan performa di berbagai ukuran input.
+        Klik <b>"Jalankan Benchmark Grafik"</b> untuk menguji ukuran input yang diisi. Hasilnya terus bertambah sampai <b>Reset Grafik</b> diklik.
       </div>
       <div style="margin-top: 14px; font-size: 0.85rem; color: var(--muted);">
         <b>Pratinjau 5 Data Terurut Pertama (Terkecil):</b>
@@ -265,6 +265,8 @@
       // Deteksi delimiter (koma atau titik koma khas Excel Indonesia)
       const delimiter = lines[0].includes(";") ? ";" : ",";
 
+      let totalCol = -1; // posisi kolom TOTAL, jika ada di header
+
       for (let i = 0; i < lines.length; i++) {
         // Pecah kolom sambil mengabaikan koma di dalam tanda kutip
         const cols = lines[i].split(new RegExp(`${delimiter}(?=(?:(?:[^"]*"){2})*[^"]*$)`)).map(c => c.replace(/^"|"$/g, "").trim());
@@ -273,21 +275,27 @@
         let regionName = "";
         let popValue = NaN;
 
-        // Cari kolom teks sebagai nama wilayah dan kolom numerik terbesar sebagai jumlah penduduk
-        for (let c = 0; c < cols.length; c++) {
-          const cleanNum = Number(cols[c].replace(/\./g, "").replace(/,/g, ""));
-          if (!isNaN(cleanNum) && cleanNum > 100) {
-            popValue = cleanNum;
-          } else if (cols[c].length > 2 && isNaN(Number(cols[c])) && !regionName) {
-            regionName = cols[c];
-          }
-        }
+        const t = cols.findIndex(v => /^total$/i.test(v));
+        if (t !== -1) { totalCol = t; continue; }
+
+        const nameCol = cols.findIndex(v => v.length > 2 && isNaN(Number(v.replace(/[.,]/g, ""))));
+        if (nameCol === -1) continue;
+        regionName = cols[nameCol];
+        const toNum = v => Number((v || "").replace(/[.,]/g, "") || NaN);
+        // pakai kolom TOTAL; kalau tidak ada, angka > 100 pertama setelah nama
+        popValue = totalCol !== -1
+          ? toNum(cols[totalCol])
+          : toNum(cols.slice(nameCol + 1).find(v => toNum(v) > 100));
 
         // Abaikan baris header atau baris "Jumlah / Total / Indonesia"
         if (regionName && !isNaN(popValue) && !/^(jumlah|total|indonesia|provinsi|kabupaten\/kota)/i.test(regionName)) {
           parsed.push({ wilayah: regionName, penduduk: popValue });
         }
       }
+
+      // Baris provinsi ditulis HURUF BESAR semua: buang jika ada juga baris kab/kota
+      const kabKota = parsed.filter(d => d.wilayah !== d.wilayah.toUpperCase());
+      if (kabKota.length) parsed.splice(0, parsed.length, ...kabKota);
 
       if (parsed.length > 0) {
         // Wajib diurutkan ascending sebelum Binary Search
@@ -372,13 +380,13 @@
     } else if (scenario === "average") {
       return dataset[Math.floor(n * 0.25)].penduduk;
     } else if (scenario === "worst") {
-      return -1;
+      return Number.MAX_SAFE_INTEGER; // lebih besar dari semua data
     } else {
       return Number(document.getElementById("manualTarget").value) || dataset[0].penduduk;
     }
   }
 
-  function measureExecutionTime(fn, runs = 10000) {
+  function measureExecutionTime(fn, runs = 200000) {
     const start = performance.now();
     let res;
     for (let i = 0; i < runs; i++) {
@@ -401,7 +409,8 @@
           borderColor: "#2563eb",
           backgroundColor: "rgba(37, 99, 235, 0.1)",
           borderWidth: 2,
-          tension: 0.2
+          tension: 0,
+          spanGaps: true
         },
         {
           label: "Rekursif (µs)",
@@ -409,7 +418,8 @@
           borderColor: "#dc2626",
           backgroundColor: "rgba(220, 38, 38, 0.1)",
           borderWidth: 2,
-          tension: 0.2
+          tension: 0,
+          spanGaps: true
         }
       ]
     },
@@ -422,13 +432,27 @@
     }
   });
 
+  const history = [];
+  const emptyRow = document.getElementById("resultTableBody").innerHTML;
+
   function updateChartAndTable(records) {
     const tbody = document.getElementById("resultTableBody");
-    tbody.innerHTML = "";
+    tbody.innerHTML = records.length ? "" : emptyRow;
 
-    runtimeChart.data.labels = records.map(r => `n = ${r.n}`);
-    runtimeChart.data.datasets[0].data = records.map(r => r.iterTime);
-    runtimeChart.data.datasets[1].data = records.map(r => r.recTime);
+    // satu titik per (n, skenario): uji ulang digabung, nilai terbaru yang dipakai
+    const points = new Map();
+    records.forEach(r => {
+      const key = `${r.n}|${r.scenario}`;
+      const p = points.get(key) || { n: r.n, scenario: r.scenario, iterTime: null, recTime: null };
+      p.iterTime = r.iterTime ?? p.iterTime;
+      p.recTime = r.recTime ?? p.recTime;
+      points.set(key, p);
+    });
+    const sorted = [...points.values()].sort((a, b) => a.n - b.n);
+
+    runtimeChart.data.labels = sorted.map(r => `n = ${r.n} (${r.scenario})`);
+    runtimeChart.data.datasets[0].data = sorted.map(r => r.iterTime);
+    runtimeChart.data.datasets[1].data = sorted.map(r => r.recTime);
     runtimeChart.update();
 
     records.forEach(r => {
@@ -450,79 +474,60 @@
     });
   }
 
-  function runSingleTest() {
-    const useExact = document.getElementById("dataModeSelect").value === "exact_bps";
-    const n = useExact ? activeBPSData.length : (parseInt(document.getElementById("sizeInput").value) || 1000);
-    const method = document.getElementById("methodSelect").value;
-    const scenario = document.getElementById("caseSelect").value;
-
-    const dataset = getDatasetForSize(n, useExact);
-    const target = getTargetByScenario(dataset, scenario);
-
-    let iterData = null;
-    let recData = null;
-
-    if (method === "iterative" || method === "both") {
-      iterData = measureExecutionTime(() => binarySearchIterative(dataset, target));
-    }
-    if (method === "recursive" || method === "both") {
-      recData = measureExecutionTime(() => binarySearchRecursive(dataset, target));
-    }
-
-    const searchRes = iterData ? iterData.result : recData.result;
-    const foundItem = searchRes.index !== -1 ? dataset[searchRes.index] : null;
-
-    document.getElementById("singleResult").innerHTML = `
-      <b>Ukuran Data (n):</b> ${n.toLocaleString("id-ID")} wilayah<br>
-      <b>Target Penduduk Dicari:</b> ${target === -1 ? "Tidak ada di array (Worst Case)" : target.toLocaleString("id-ID") + " jiwa"}<br>
-      <b>Status Pencarian:</b> ${foundItem ? `Ditemukan (${foundItem.wilayah} — Indeks ke-${searchRes.index})` : "Data tidak ditemukan"}<br>
-      <b>Jumlah Langkah Pengecekan:</b> ${searchRes.steps} kali (Teori maks: ⌈log₂(${n})⌉ = ${Math.ceil(Math.log2(n + 1))})<br>
-      <b>Waktu Iteratif:</b> ${iterData ? iterData.avgTime.toFixed(4) + " µs" : "Tidak dijalankan"}<br>
-      <b>Waktu Rekursif:</b> ${recData ? recData.avgTime.toFixed(4) + " µs" : "Tidak dijalankan"}
-    `;
-
-    updateChartAndTable([
-      {
-        n: n,
-        scenario: scenario.toUpperCase(),
-        steps: searchRes.steps,
-        iterTime: iterData ? iterData.avgTime : null,
-        recTime: recData ? recData.avgTime : null
-      }
-    ]);
+  // "10, 50; 100.000" -> [10, 50, 100000] (titik dianggap pemisah ribuan)
+  function parseSizes() {
+    const parts = document.getElementById("sizeInput").value.split(/[,;\s]+/).filter(Boolean);
+    const sizes = parts.map(p => /^(\d+|\d{1,3}(\.\d{3})+)$/.test(p) ? Number(p.replace(/\./g, "")) : NaN);
+    return sizes.length && sizes.every(n => n >= 1 && n <= 500000) ? sizes : null;
   }
 
-  function runFullBenchmark() {
-    const sizes = [10, 50, 100, 500, 1000, 5000, 10000, 50000, 100000];
-    const scenario = document.getElementById("caseSelect").value;
+  function runTest() {
+    const useExact = document.getElementById("dataModeSelect").value === "exact_bps";
     const method = document.getElementById("methodSelect").value;
-    const records = [];
+    const scenario = document.getElementById("caseSelect").value;
+    const sizes = useExact ? [activeBPSData.length] : parseSizes();
+    if (!sizes) {
+      alert("Isi n dengan angka 1 sampai 500.000, pisahkan dengan koma. Contoh: 10, 50, 120, 300");
+      return;
+    }
 
+    let detail = "";
     sizes.forEach(n => {
-      const dataset = getDatasetForSize(n, false);
+      const dataset = getDatasetForSize(n, useExact);
       const target = getTargetByScenario(dataset, scenario);
+      const iterData = method !== "recursive"
+        ? measureExecutionTime(() => binarySearchIterative(dataset, target)) : null;
+      const recData = method !== "iterative"
+        ? measureExecutionTime(() => binarySearchRecursive(dataset, target)) : null;
+      const res = (iterData || recData).result;
+      const found = res.index !== -1 ? dataset[res.index] : null;
 
-      const iterData =
-        method === "iterative" || method === "both"
-          ? measureExecutionTime(() => binarySearchIterative(dataset, target))
-          : null;
-      const recData =
-        method === "recursive" || method === "both"
-          ? measureExecutionTime(() => binarySearchRecursive(dataset, target))
-          : null;
-
-      const steps = iterData ? iterData.result.steps : recData.result.steps;
-
-      records.push({
+      history.push({
         n: n,
         scenario: scenario.toUpperCase(),
-        steps: steps,
+        steps: res.steps,
         iterTime: iterData ? iterData.avgTime : null,
         recTime: recData ? recData.avgTime : null
       });
+
+      detail = `
+        <b>Pengujian terakhir, n:</b> ${n.toLocaleString("id-ID")} wilayah<br>
+        <b>Target Penduduk Dicari:</b> ${scenario === "worst" ? "Tidak ada di array (Worst Case)" : target.toLocaleString("id-ID") + " jiwa"}<br>
+        <b>Status Pencarian:</b> ${found ? `Ditemukan (${found.wilayah}, indeks ke-${res.index})` : "Data tidak ditemukan"}<br>
+        <b>Jumlah Langkah:</b> ${res.steps} (teori maks: ⌊log₂(${n})⌋ + 1 = ${Math.floor(Math.log2(n)) + 1})<br>
+        <b>Waktu Iteratif:</b> ${iterData ? iterData.avgTime.toFixed(4) + " µs" : "Tidak dijalankan"}<br>
+        <b>Waktu Rekursif:</b> ${recData ? recData.avgTime.toFixed(4) + " µs" : "Tidak dijalankan"}
+      `;
     });
 
-    updateChartAndTable(records);
+    document.getElementById("singleResult").innerHTML = detail;
+    updateChartAndTable(history);
+  }
+
+  function resetResults() {
+    history.length = 0;
+    updateChartAndTable(history);
+    document.getElementById("singleResult").textContent = "Hasil sudah direset.";
   }
 </script>
 
