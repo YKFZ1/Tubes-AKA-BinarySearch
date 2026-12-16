@@ -3,24 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AKA Telemetry — Binary Search Benchmark (BPS Dataset)</title>
+  <title>Tugas Besar AKA — Binary Search Data Penduduk BPS</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg-canvas: #09090b;
-      --bg-card: #121215;
-      --bg-elevated: #18181b;
-      --border: #27272a;
-      --border-focus: #3f3f46;
-      --text-primary: #fafafa;
-      --text-secondary: #a1a1aa;
-      --text-muted: #71717a;
-      --iter-color: #06b6d4;      /* Cyan tajam untuk Iteratif */
-      --iter-bg: rgba(6, 182, 212, 0.12);
-      --rec-color: #f59e0b;       /* Amber tajam untuk Rekursif */
-      --rec-bg: rgba(245, 158, 11, 0.12);
-      --accent-green: #10b981;
-      --accent-green-bg: rgba(16, 185, 129, 0.12);
+      --bg-canvas: #f4f6fb;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      /* Palet Warna Colorful & Kontras */
+      --indigo: #4f46e5;
+      --indigo-dark: #4338ca;
+      --iter-color: #2563eb;
+      --iter-soft: #eff6ff;
+      --iter-border: #bfdbfe;
+
+      --rec-color: #e11d48;
+      --rec-soft: #fff1f2;
+      --rec-border: #fecdd3;
+
+      --violet-color: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --violet-border: #ddd6fe;
+
+      --emerald-color: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --amber-color: #d97706;
+      --amber-soft: #fffbeb;
+
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
     }
@@ -35,7 +50,6 @@
       background-color: var(--bg-canvas);
       color: var(--text-primary);
       font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
     }
 
     .container {
@@ -43,81 +57,63 @@
       margin: 0 auto;
     }
 
-    /* TOP TELEMETRY BAR (VERCEL STYLE) */
+    /* HEADER GRADASI COLORFUL */
     header {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px 22px;
-      margin-bottom: 16px;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #0ea5e9 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 20px 26px;
+      margin-bottom: 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .header-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .status-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background-color: var(--accent-green);
-      box-shadow: 0 0 8px var(--accent-green);
+      gap: 14px;
+      box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.35);
     }
 
     header h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 600;
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      font-weight: 700;
       letter-spacing: -0.02em;
     }
 
     header p {
-      margin: 4px 0 0 19px;
-      color: var(--text-secondary);
-      font-size: 0.85rem;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.88rem;
     }
 
-    .header-meta {
+    .header-badges {
       display: flex;
       gap: 8px;
-      align-items: center;
+      flex-wrap: wrap;
     }
 
-    .pill {
+    .h-pill {
       font-family: var(--font-mono);
       font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      background-color: var(--bg-elevated);
-      color: var(--text-secondary);
-    }
-
-    .pill.cyan {
-      color: var(--iter-color);
-      border-color: rgba(6, 182, 212, 0.35);
-      background: var(--iter-bg);
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
     }
 
     /* GRID LAYOUTS */
     .grid-top {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
-      gap: 16px;
-      margin-bottom: 16px;
+      gap: 18px;
+      margin-bottom: 18px;
     }
 
     .grid-bottom {
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
-      gap: 16px;
+      gap: 18px;
       align-items: stretch;
     }
 
@@ -127,15 +123,21 @@
       }
     }
 
-    /* SOLID CARDS */
+    /* SOLID COLORFUL CARDS */
     .card {
       background-color: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 18px 20px;
+      border-radius: 14px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
+
+    .card.accent-indigo { border-top: 4px solid var(--indigo); }
+    .card.accent-violet { border-top: 4px solid var(--violet-color); }
+    .card.accent-blue   { border-top: 4px solid var(--iter-color); }
+    .card.accent-rose   { border-top: 4px solid var(--rec-color); }
 
     .card-header {
       display: flex;
@@ -148,17 +150,34 @@
 
     .card-header h2 {
       margin: 0;
-      font-size: 0.92rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-secondary);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .card-tag {
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .tag-pill {
       font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--text-secondary);
     }
 
     /* FORM CONTROLS */
@@ -174,24 +193,24 @@
 
     label {
       display: block;
-      font-size: 0.8rem;
-      font-weight: 500;
+      font-size: 0.82rem;
+      font-weight: 600;
       color: var(--text-secondary);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     select, input[type="text"], input[type="number"], input[type="file"] {
       width: 100%;
-      background-color: var(--bg-canvas);
+      background-color: #f8fafc;
       color: var(--text-primary);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 11px;
-      font-size: 0.86rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
       font-family: var(--font-sans);
       margin-bottom: 12px;
       outline: none;
-      transition: border-color 0.15s;
+      transition: all 0.15s;
     }
 
     input[type="text"], input[type="number"] {
@@ -199,35 +218,38 @@
     }
 
     select:focus, input:focus {
-      border-color: var(--iter-color);
+      background-color: #ffffff;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
     }
 
     input[type="file"]::file-selector-button {
-      background-color: var(--bg-elevated);
-      color: var(--text-primary);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 4px 10px;
+      background-color: var(--indigo);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 12px;
       margin-right: 10px;
       cursor: pointer;
+      font-weight: 600;
       font-size: 0.8rem;
     }
 
     input[type="file"]::file-selector-button:hover {
-      border-color: var(--border-focus);
+      background-color: var(--indigo-dark);
     }
 
     .dataset-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background-color: var(--accent-green-bg);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: var(--accent-green);
-      padding: 7px 12px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-family: var(--font-mono);
+      background-color: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-color);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
       margin-bottom: 14px;
     }
 
@@ -241,36 +263,37 @@
 
     button {
       font-family: var(--font-sans);
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      padding: 9px 16px;
-      border-radius: 6px;
+      padding: 10px 18px;
+      border-radius: 8px;
       cursor: pointer;
       transition: all 0.15s;
-      border: 1px solid transparent;
+      border: none;
     }
 
     button.btn-primary {
-      background-color: var(--text-primary);
-      color: var(--bg-canvas);
+      background: linear-gradient(135deg, #4f46e5, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
     }
 
     button.btn-primary:hover {
-      background-color: #e4e4e7;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
     }
 
-    button.btn-ghost {
-      background-color: var(--bg-elevated);
-      color: var(--text-secondary);
-      border-color: var(--border);
+    button.btn-reset {
+      background-color: #fff1f2;
+      color: var(--rec-color);
+      border: 1px solid var(--rec-border);
     }
 
-    button.btn-ghost:hover {
-      color: var(--text-primary);
-      border-color: var(--border-focus);
+    button.btn-reset:hover {
+      background-color: #ffe4e6;
     }
 
-    /* TELEMETRY METRICS PANEL */
+    /* COLORFUL KPI BOXES */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -279,57 +302,59 @@
     }
 
     .kpi-box {
-      background-color: var(--bg-canvas);
+      border-radius: 10px;
+      padding: 11px 12px;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px 12px;
     }
+
+    .kpi-box.iter { background: var(--iter-soft); border-color: var(--iter-border); }
+    .kpi-box.rec  { background: var(--rec-soft); border-color: var(--rec-border); }
+    .kpi-box.step { background: var(--violet-soft); border-color: var(--violet-border); }
 
     .kpi-label {
       font-size: 0.74rem;
-      color: var(--text-muted);
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.03em;
       margin-bottom: 4px;
     }
 
+    .kpi-box.iter .kpi-label { color: var(--iter-color); }
+    .kpi-box.rec .kpi-label  { color: var(--rec-color); }
+    .kpi-box.step .kpi-label { color: var(--violet-color); }
+
     .kpi-val {
       font-family: var(--font-mono);
       font-size: 1.05rem;
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--text-primary);
       font-variant-numeric: tabular-nums;
     }
 
-    .kpi-val.iter { color: var(--iter-color); }
-    .kpi-val.rec { color: var(--rec-color); }
-
-    .console-output {
-      background-color: var(--bg-canvas);
+    .detail-box {
+      background-color: #f8fafc;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 12px;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.86rem;
       line-height: 1.65;
       color: var(--text-secondary);
       flex-grow: 1;
     }
 
-    .console-output b {
+    .detail-box b {
       color: var(--text-primary);
-      font-weight: 500;
     }
 
     .preview-strip {
       margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px solid var(--border);
-      font-size: 0.78rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.8rem;
       color: var(--text-muted);
-      font-family: var(--font-mono);
     }
 
-    /* GRAFANA SPLIT: CHART & TABLE */
+    /* CHART & TABLE SPLIT */
     .chart-box {
       position: relative;
       width: 100%;
@@ -340,37 +365,29 @@
       height: 360px;
       overflow-y: auto;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      background-color: var(--bg-canvas);
+      border-radius: 10px;
+      background-color: #ffffff;
     }
-
-    /* CUSTOM SCROLLBAR */
-    .table-box::-webkit-scrollbar { width: 6px; height: 6px; }
-    .table-box::-webkit-scrollbar-track { background: var(--bg-canvas); }
-    .table-box::-webkit-scrollbar-thumb { background: var(--border-focus); border-radius: 3px; }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.82rem;
-      font-family: var(--font-mono);
+      font-size: 0.84rem;
       font-variant-numeric: tabular-nums;
     }
 
     th {
-      background-color: var(--bg-elevated);
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
       color: var(--text-secondary);
-      font-weight: 600;
+      font-weight: 700;
       text-align: right;
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      border-bottom: 1.5px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 2;
-      font-family: var(--font-sans);
       font-size: 0.78rem;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
     }
 
     th:first-child, th:nth-child(2), th:last-child {
@@ -378,72 +395,74 @@
     }
 
     td {
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-bottom: 1px solid var(--border);
       text-align: right;
-      color: var(--text-primary);
+      font-family: var(--font-mono);
     }
 
     td:first-child, td:nth-child(2), td:last-child {
       text-align: center;
+      font-family: var(--font-sans);
+    }
+
+    tr:nth-child(even) td {
+      background-color: #fafbfe;
     }
 
     tr:hover td {
-      background-color: rgba(255, 255, 255, 0.02);
+      background-color: #f1f5ff;
     }
 
-    .col-iter { color: var(--iter-color); }
-    .col-rec { color: var(--rec-color); }
+    .col-iter { color: var(--iter-color); font-weight: 600; }
+    .col-rec  { color: var(--rec-color); font-weight: 600; }
 
     .win-badge {
       display: inline-block;
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-size: 0.74rem;
-      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
     }
-    .win-iter { background: var(--iter-bg); color: var(--iter-color); border: 1px solid rgba(6, 182, 212, 0.3); }
-    .win-rec { background: var(--rec-bg); color: var(--rec-color); border: 1px solid rgba(245, 158, 11, 0.3); }
-    .win-none { color: var(--text-muted); }
+    .win-iter { background: var(--iter-soft); color: var(--iter-color); border: 1px solid var(--iter-border); }
+    .win-rec  { background: var(--rec-soft); color: var(--rec-color); border: 1px solid var(--rec-border); }
+    .win-none { background: #f1f5f9; color: var(--text-muted); }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <!-- HEADER BAR -->
+  <!-- COLORFUL GRADIENT HEADER -->
   <header>
     <div>
-      <div class="header-title">
-        <span class="status-dot"></span>
-        <h1>AKA Benchmark Console — Binary Search (Iteratif vs Rekursif)</h1>
-      </div>
-      <p>Studi Kasus: Pencarian Cepat Data Jumlah Penduduk per Wilayah (Dataset Terurut BPS / data.go.id)</p>
+      <h1>Analisis Efisiensi Binary Search (Iteratif vs Rekursif)</h1>
+      <p>Studi Kasus: Pencarian Cepat Data Jumlah Penduduk per Wilayah (Dataset BPS / data.go.id Terurut)</p>
     </div>
-    <div class="header-meta">
-      <span class="pill">200.000 runs/sample</span>
-      <span class="pill cyan">Time: O(log n)</span>
+    <div class="header-badges">
+      <span class="h-pill">200.000 runs/sample</span>
+      <span class="h-pill">Kompleksitas: O(log n)</span>
     </div>
   </header>
 
-  <!-- TOP ROW: KIRI (CONTROL & CSV) | KANAN (TELEMETRY DETAIL) -->
+  <!-- BARIS ATAS: KIRI (KONFIGURASI) | KANAN (HASIL & KPI WARNA-WARNI) -->
   <div class="grid-top">
-    <!-- KIRI: KONFIGURASI -->
-    <div class="card">
+    <!-- KIRI -->
+    <div class="card accent-indigo">
       <div class="card-header">
-        <h2>01. Sumber Data & Konfigurasi Pengujian</h2>
-        <span class="card-tag">INPUT_CONFIG</span>
+        <h2><span class="step-badge" style="background: var(--indigo);">1</span> Sumber Data BPS & Konfigurasi</h2>
+        <span class="tag-pill">CSV + INPUT (n)</span>
       </div>
 
-      <label for="csvFileInput">Import Dataset CSV BPS (Otomatis deteksi kolom TOTAL & sort ascending):</label>
+      <label for="csvFileInput">Upload File CSV Asli dari BPS (Otomatis ambil kolom TOTAL & urutkan ascending):</label>
       <input type="file" id="csvFileInput" accept=".csv" />
       <div id="datasetStatus" class="dataset-bar">
-        <span>● Dataset Aktif: Data Bawaan BPS (35 Kab/Kota Jateng)</span>
-        <span>SORTED: ASC</span>
+        <span>✓ Dataset Aktif: Data Bawaan BPS (35 Kab/Kota Jawa Tengah)</span>
+        <span>Terurut ASC</span>
       </div>
 
       <div class="form-grid">
         <div>
-          <label for="methodSelect">Metode Eksekusi:</label>
+          <label for="methodSelect">Pilih Algoritma:</label>
           <select id="methodSelect">
             <option value="both">Keduanya (Iteratif vs Rekursif)</option>
             <option value="iterative">Binary Search Iteratif</option>
@@ -460,7 +479,7 @@
       </div>
 
       <div id="customSizeBox">
-        <label for="sizeInput">Ukuran Masukan (n) — pisahkan dengan koma (mendukung pemisah ribuan):</label>
+        <label for="sizeInput">Ukuran Masukan (n) — boleh banyak, pisahkan dengan koma:</label>
         <input type="text" id="sizeInput" value="10, 50, 100, 500, 1000, 5000, 10000, 50000, 100000" placeholder="Contoh: 10, 50, 120, 300" />
       </div>
 
@@ -470,73 +489,72 @@
           <select id="caseSelect">
             <option value="worst">Worst Case (Ujung / Tidak Ditemukan)</option>
             <option value="average">Average Case (Data Acak di Array)</option>
-            <option value="best">Best Case (Elemen Indeks Tengah)</option>
+            <option value="best">Best Case (Data Tepat di Tengah)</option>
             <option value="manual">Input Manual Jumlah Penduduk</option>
           </select>
         </div>
         <div id="manualBox" style="display: none;">
-          <label for="manualTarget">Target Penduduk (Jiwa):</label>
+          <label for="manualTarget">Jumlah Penduduk Dicari (Jiwa):</label>
           <input type="number" id="manualTarget" placeholder="Contoh: 1828573" />
         </div>
       </div>
 
       <div class="btn-group">
         <button class="btn-primary" onclick="runTest()">▶ Jalankan Benchmark Grafik</button>
-        <button class="btn-ghost" onclick="resetResults()">↺ Reset Grafik & Tabel</button>
+        <button class="btn-reset" onclick="resetResults()">↺ Reset Grafik & Tabel</button>
       </div>
     </div>
 
-    <!-- KANAN: TELEMETRY SUMMARY -->
-    <div class="card">
+    <!-- KANAN -->
+    <div class="card accent-violet">
       <div class="card-header">
-        <h2>02. Telemetri Pengujian Terakhir</h2>
-        <span class="card-tag">LAST_RUN_METRICS</span>
+        <h2><span class="step-badge" style="background: var(--violet-color);">2</span> Ringkasan & Detail Pencarian</h2>
+        <span class="tag-pill">HASIL UJI</span>
       </div>
 
       <div class="kpi-grid">
-        <div class="kpi-box">
-          <div class="kpi-label">Iteratif Avg</div>
-          <div id="kpiIter" class="kpi-val iter">— µs</div>
+        <div class="kpi-box iter">
+          <div class="kpi-label">Waktu Iteratif</div>
+          <div id="kpiIter" class="kpi-val">— µs</div>
         </div>
-        <div class="kpi-box">
-          <div class="kpi-label">Rekursif Avg</div>
-          <div id="kpiRec" class="kpi-val rec">— µs</div>
+        <div class="kpi-box rec">
+          <div class="kpi-label">Waktu Rekursif</div>
+          <div id="kpiRec" class="kpi-val">— µs</div>
         </div>
-        <div class="kpi-box">
-          <div class="kpi-label">Langkah (Steps)</div>
+        <div class="kpi-box step">
+          <div class="kpi-label">Jumlah Langkah</div>
           <div id="kpiSteps" class="kpi-val">—</div>
         </div>
       </div>
 
-      <div id="singleResult" class="console-output">
-        &gt; Menunggu eksekusi benchmark...<br>
-        &gt; Klik <b>"Jalankan Benchmark Grafik"</b> untuk memplot kurva perbandingan Iteratif vs Rekursif. Data pengujian baru akan terakumulasi hingga <b>Reset</b> ditekan.
+      <div id="singleResult" class="detail-box">
+        Klik <b>"Jalankan Benchmark Grafik"</b> untuk menguji ukuran input yang diisi. Setiap pengujian baru akan otomatis ditambahkan ke grafik dan tabel di bawah sampai tombol <b>Reset</b> diklik.
       </div>
 
       <div class="preview-strip">
-        <b>SAMPLE_HEAD[0..4]:</b> <span id="previewList"></span>
+        <b>Pratinjau 5 Data Terurut Pertama:</b> <span id="previewList"></span>
       </div>
     </div>
   </div>
 
-  <!-- BOTTOM ROW (GRAFANA SPLIT VIEW): KIRI (GRAFIK) | KANAN (TABEL METRIK) -->
+  <!-- BARIS BAWAH: KIRI (GRAFIK) | KANAN (TABEL) -->
   <div class="grid-bottom">
-    <!-- KIRI: GRAFIK GARIS -->
-    <div class="card">
+    <!-- KIRI: GRAFIK -->
+    <div class="card accent-blue">
       <div class="card-header">
-        <h2>03. Kurva Perbandingan Running Time</h2>
-        <span class="card-tag">UNIT: MICROSECONDS (µs)</span>
+        <h2><span class="step-badge" style="background: var(--iter-color);">3</span> Grafik Perbandingan Running Time</h2>
+        <span class="tag-pill">SATUAN: MIKRODETIK (µs)</span>
       </div>
       <div class="chart-box">
         <canvas id="runtimeChart"></canvas>
       </div>
     </div>
 
-    <!-- KANAN: TABEL METRIK PADAT -->
-    <div class="card">
+    <!-- KANAN: TABEL -->
+    <div class="card accent-rose">
       <div class="card-header">
-        <h2>04. Log Matriks Eksekusi</h2>
-        <span class="card-tag" id="recordCounter">0 RECORDS</span>
+        <h2><span class="step-badge" style="background: var(--rec-color);">4</span> Tabel Perbandingan Running Time</h2>
+        <span class="tag-pill" id="recordCounter">0 BARIS</span>
       </div>
       <div class="table-box">
         <table>
@@ -544,7 +562,7 @@
             <tr>
               <th>Input (n)</th>
               <th>Skenario</th>
-              <th>Steps</th>
+              <th>Langkah</th>
               <th>Iteratif (µs)</th>
               <th>Rekursif (µs)</th>
               <th>Lebih Cepat</th>
@@ -552,8 +570,8 @@
           </thead>
           <tbody id="resultTableBody">
             <tr>
-              <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 36px;">
-                Belum ada log pengujian. Jalankan benchmark untuk mengisi tabel.
+              <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 36px; font-family: var(--font-sans);">
+                Belum ada data pengujian. Silakan jalankan pengujian di atas.
               </td>
             </tr>
           </tbody>
@@ -606,7 +624,7 @@
   function renderPreview() {
     const top5 = activeBPSData.slice(0, 5)
       .map(d => `${d.wilayah} (${d.penduduk.toLocaleString("id-ID")})`)
-      .join(" | ");
+      .join(" • ");
     document.getElementById("previewList").textContent = top5;
   }
   renderPreview();
@@ -651,7 +669,7 @@
         parsed.sort((a, b) => a.penduduk - b.penduduk);
         activeBPSData = parsed;
         document.getElementById("datasetStatus").innerHTML =
-          `<span>● Dataset Aktif: ${file.name} (${activeBPSData.length} wilayah)</span><span>SORTED: ASC</span>`;
+          `<span>✓ Dataset Aktif: ${file.name} (${activeBPSData.length} wilayah)</span><span>Terurut ASC</span>`;
         renderPreview();
       } else {
         alert("Format CSV tidak terbaca. Pastikan CSV memiliki kolom Nama Wilayah dan angka Jumlah Penduduk.");
@@ -744,7 +762,7 @@
     return { avgTime: avgMicroseconds, result: res };
   }
 
-  // CHART.JS DARK TELEMETRY CONFIG
+  // CHART.JS COLORFUL LIGHT CONFIG
   const ctx = document.getElementById("runtimeChart").getContext("2d");
   const runtimeChart = new Chart(ctx, {
     type: "line",
@@ -754,23 +772,29 @@
         {
           label: "Iteratif (µs)",
           data: [],
-          borderColor: "#06b6d4",
-          backgroundColor: "rgba(6, 182, 212, 0.12)",
-          pointBackgroundColor: "#06b6d4",
-          pointRadius: 3.5,
-          borderWidth: 2,
-          tension: 0,
+          borderColor: "#2563eb",
+          backgroundColor: "rgba(37, 99, 235, 0.14)",
+          pointBackgroundColor: "#2563eb",
+          pointBorderColor: "#ffffff",
+          pointBorderWidth: 2,
+          pointRadius: 4.5,
+          borderWidth: 2.5,
+          fill: true,
+          tension: 0.15,
           spanGaps: true
         },
         {
           label: "Rekursif (µs)",
           data: [],
-          borderColor: "#f59e0b",
-          backgroundColor: "rgba(245, 158, 11, 0.12)",
-          pointBackgroundColor: "#f59e0b",
-          pointRadius: 3.5,
-          borderWidth: 2,
-          tension: 0,
+          borderColor: "#e11d48",
+          backgroundColor: "rgba(225, 29, 72, 0.12)",
+          pointBackgroundColor: "#e11d48",
+          pointBorderColor: "#ffffff",
+          pointBorderWidth: 2,
+          pointRadius: 4.5,
+          borderWidth: 2.5,
+          fill: true,
+          tension: 0.15,
           spanGaps: true
         }
       ]
@@ -782,33 +806,24 @@
       plugins: {
         legend: {
           labels: {
-            color: "#e4e4e7",
-            font: { family: "'JetBrains Mono', monospace", size: 12 },
+            color: "#0f172a",
+            font: { family: "'Inter', sans-serif", weight: "600", size: 12 },
             usePointStyle: true,
             pointStyle: "circle"
           }
-        },
-        tooltip: {
-          backgroundColor: "#18181b",
-          titleColor: "#fafafa",
-          bodyColor: "#e4e4e7",
-          borderColor: "#27272a",
-          borderWidth: 1,
-          titleFont: { family: "'JetBrains Mono', monospace" },
-          bodyFont: { family: "'JetBrains Mono', monospace" }
         }
       },
       scales: {
         x: {
-          grid: { color: "rgba(39, 39, 42, 0.7)" },
-          ticks: { color: "#a1a1aa", font: { family: "'JetBrains Mono', monospace", size: 11 } },
-          title: { display: true, text: "Ukuran Masukan (n)", color: "#71717a", font: { size: 11 } }
+          grid: { color: "#f1f5f9" },
+          ticks: { color: "#475569", font: { family: "'JetBrains Mono', monospace", size: 11 } },
+          title: { display: true, text: "Ukuran Masukan (n)", color: "#475569", font: { weight: "600", size: 12 } }
         },
         y: {
           beginAtZero: true,
-          grid: { color: "rgba(39, 39, 42, 0.7)" },
-          ticks: { color: "#a1a1aa", font: { family: "'JetBrains Mono', monospace", size: 11 } },
-          title: { display: true, text: "Running Time (µs)", color: "#71717a", font: { size: 11 } }
+          grid: { color: "#f1f5f9" },
+          ticks: { color: "#475569", font: { family: "'JetBrains Mono', monospace", size: 11 } },
+          title: { display: true, text: "Running Time Rata-Rata (µs)", color: "#475569", font: { weight: "600", size: 12 } }
         }
       }
     }
@@ -820,7 +835,7 @@
   function updateChartAndTable(records) {
     const tbody = document.getElementById("resultTableBody");
     tbody.innerHTML = records.length ? "" : emptyRow;
-    document.getElementById("recordCounter").textContent = `${records.length} RECORDS`;
+    document.getElementById("recordCounter").textContent = `${records.length} BARIS`;
 
     const points = new Map();
     records.forEach(r => {
@@ -832,7 +847,7 @@
     });
     const sorted = [...points.values()].sort((a, b) => a.n - b.n);
 
-    runtimeChart.data.labels = sorted.map(r => `n=${r.n}`);
+    runtimeChart.data.labels = sorted.map(r => `n = ${r.n}`);
     runtimeChart.data.datasets[0].data = sorted.map(r => r.iterTime);
     runtimeChart.data.datasets[1].data = sorted.map(r => r.recTime);
     runtimeChart.update();
@@ -848,7 +863,7 @@
       const row = `
         <tr>
           <td><b>${r.n.toLocaleString("id-ID")}</b></td>
-          <td style="color: var(--text-secondary);">${r.scenario}</td>
+          <td style="color: var(--text-secondary); font-weight: 600;">${r.scenario}</td>
           <td>${r.steps}</td>
           <td class="col-iter">${r.iterTime !== null ? r.iterTime.toFixed(4) : "—"}</td>
           <td class="col-rec">${r.recTime !== null ? r.recTime.toFixed(4) : "—"}</td>
@@ -903,10 +918,10 @@
       });
 
       detail = `
-        &gt; <b>INPUT_SIZE (n):</b> ${n.toLocaleString("id-ID")} wilayah<br>
-        &gt; <b>TARGET_QUERY:</b> ${scenario === "worst" ? "NOT_IN_ARRAY (Worst Case)" : target.toLocaleString("id-ID") + " jiwa"}<br>
-        &gt; <b>SEARCH_STATUS:</b> ${found ? `FOUND → ${found.wilayah} [idx: ${res.index}]` : "NOT_FOUND (return -1)"}<br>
-        &gt; <b>COMPLEXITY_PROOF:</b> ${res.steps} operasi (batas atas ⌊log₂(${n})⌋ + 1 = ${Math.floor(Math.log2(n)) + 1})
+        <b>Pengujian Terakhir (n):</b> ${n.toLocaleString("id-ID")} wilayah<br>
+        <b>Target Penduduk Dicari:</b> ${scenario === "worst" ? "Tidak ada di array (Worst Case)" : target.toLocaleString("id-ID") + " jiwa"}<br>
+        <b>Status Pencarian:</b> ${found ? `Ditemukan (${found.wilayah}, indeks ke-${res.index})` : "Data tidak ditemukan"}<br>
+        <b>Jumlah Langkah:</b> ${res.steps} kali (teori maks: ⌊log₂(${n})⌋ + 1 = ${Math.floor(Math.log2(n)) + 1})
       `;
     });
 
@@ -923,7 +938,7 @@
     document.getElementById("kpiIter").textContent = "— µs";
     document.getElementById("kpiRec").textContent = "— µs";
     document.getElementById("kpiSteps").textContent = "—";
-    document.getElementById("singleResult").innerHTML = "&gt; Log dan grafik telah di-reset.";
+    document.getElementById("singleResult").innerHTML = "Hasil sudah di-reset. Silakan klik <b>Jalankan Benchmark Grafik</b> kembali.";
   }
 </script>
 
