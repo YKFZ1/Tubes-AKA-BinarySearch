@@ -13,7 +13,6 @@
       --text-secondary: #4a4a55;
       --text-muted: #71717a;
 
-      /* Palet Khas Mixpanel (Bold & Kontras Tinggi) */
       --mixpanel-purple: #6b4fbb;
       --mixpanel-purple-dark: #54399e;
       --iter-blue: #0066ff;
@@ -28,9 +27,7 @@
       --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -40,10 +37,7 @@
       font-family: var(--font-sans);
     }
 
-    .container {
-      max-width: 1400px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1400px; margin: 0 auto; }
 
     /* HEADER SOLID BOLD MIXPANEL */
     header {
@@ -79,6 +73,7 @@
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     .h-pill {
@@ -93,9 +88,28 @@
       box-shadow: 2px 2px 0px var(--ink);
     }
 
-    .h-pill.orange {
-      background-color: var(--accent-orange);
-      color: #ffffff;
+    .h-pill.orange { background-color: var(--accent-orange); color: #ffffff; }
+
+    /* TOMBOL MINI (Info Tim, PNG, CSV) */
+    .mini-btn {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0px var(--ink);
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: #f3efff; }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
     }
 
     /* GRID 2 KOLOM */
@@ -114,12 +128,10 @@
     }
 
     @media (max-width: 1024px) {
-      .grid-top, .grid-bottom {
-        grid-template-columns: 1fr;
-      }
+      .grid-top, .grid-bottom { grid-template-columns: 1fr; }
     }
 
-    /* KARTU SOLID TEBAL (TANPA BLUR / TRANSPARAN) */
+    /* KARTU SOLID TEBAL (TANPA transform hover agar grafik canvas tidak blur) */
     .card {
       background-color: var(--bg-card);
       border: 2.5px solid var(--ink);
@@ -128,6 +140,11 @@
       padding: 20px;
       display: flex;
       flex-direction: column;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: 8px 8px 0px #111111;
     }
 
     .card-header {
@@ -137,6 +154,8 @@
       border-bottom: 2px solid var(--ink);
       padding-bottom: 12px;
       margin-bottom: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .card-header h2 {
@@ -175,24 +194,11 @@
       border: 1.5px solid var(--ink);
     }
 
-    /* FORM INPUT BOLD */
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
+    /* FORM INPUT */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
 
-    @media (max-width: 600px) {
-      .form-grid { grid-template-columns: 1fr; }
-    }
-
-    label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--ink);
-      margin-bottom: 6px;
-    }
+    label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
 
     select, input[type="text"], input[type="number"], input[type="file"] {
       width: 100%;
@@ -206,13 +212,9 @@
       font-weight: 500;
       margin-bottom: 13px;
       outline: none;
-      transition: transform 0.1s, box-shadow 0.1s;
     }
 
-    input[type="text"], input[type="number"] {
-      font-family: var(--font-mono);
-      font-weight: 600;
-    }
+    input[type="text"], input[type="number"] { font-family: var(--font-mono); font-weight: 600; }
 
     select:focus, input:focus {
       box-shadow: 3px 3px 0px var(--mixpanel-purple);
@@ -245,13 +247,7 @@
       margin-bottom: 14px;
     }
 
-    /* BUTTONS BOLD */
-    .btn-group {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-    }
+    .btn-group { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
 
     button {
       font-family: var(--font-sans);
@@ -265,67 +261,26 @@
       transition: transform 0.1s, box-shadow 0.1s;
     }
 
-    button:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px var(--ink);
-    }
+    button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px var(--ink); }
+    button.btn-primary { background-color: var(--iter-blue); color: #ffffff; }
+    button.btn-primary:hover { background-color: #0052cc; }
+    button.btn-reset { background-color: #ffffff; color: var(--rec-magenta); }
+    button.btn-reset:hover { background-color: var(--rec-tint); }
 
-    button.btn-primary {
-      background-color: var(--iter-blue);
-      color: #ffffff;
-    }
+    /* KPI METRIC BOXES */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
 
-    button.btn-primary:hover {
-      background-color: #0052cc;
-    }
-
-    button.btn-reset {
-      background-color: #ffffff;
-      color: var(--rec-magenta);
-    }
-
-    button.btn-reset:hover {
-      background-color: var(--rec-tint);
-    }
-
-    /* KPI METRIC BOXES (MIXPANEL FUNNEL/INSIGHTS STYLE) */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .kpi-box {
-      border-radius: 8px;
-      padding: 12px;
-      border: 2px solid var(--ink);
-      box-shadow: 3px 3px 0px var(--ink);
-    }
-
+    .kpi-box { border-radius: 8px; padding: 12px; border: 2px solid var(--ink); box-shadow: 3px 3px 0px var(--ink); }
     .kpi-box.iter { background-color: var(--iter-tint); }
     .kpi-box.rec  { background-color: var(--rec-tint); }
     .kpi-box.step { background-color: #f3efff; }
 
-    .kpi-label {
-      font-size: 0.74rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      margin-bottom: 4px;
-    }
-
+    .kpi-label { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 4px; }
     .kpi-box.iter .kpi-label { color: var(--iter-blue); }
     .kpi-box.rec .kpi-label  { color: var(--rec-magenta); }
     .kpi-box.step .kpi-label { color: var(--mixpanel-purple); }
 
-    .kpi-val {
-      font-family: var(--font-mono);
-      font-size: 1.08rem;
-      font-weight: 800;
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-    }
+    .kpi-val { font-family: var(--font-mono); font-size: 1.08rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
 
     .detail-box {
       background-color: #fafafa;
@@ -337,10 +292,7 @@
       color: var(--text-secondary);
       flex-grow: 1;
     }
-
-    .detail-box b {
-      color: var(--ink);
-    }
+    .detail-box b { color: var(--ink); }
 
     .preview-strip {
       margin-top: 12px;
@@ -350,27 +302,11 @@
       color: var(--text-secondary);
     }
 
-    /* CHART & TABLE SIDE-BY-SIDE */
-    .chart-box {
-      position: relative;
-      width: 100%;
-      height: 360px;
-    }
+    /* CHART & TABLE */
+    .chart-box { position: relative; width: 100%; height: 360px; }
+    .table-box { height: 360px; overflow-y: auto; border: 2px solid var(--ink); border-radius: 8px; background-color: #ffffff; }
 
-    .table-box {
-      height: 360px;
-      overflow-y: auto;
-      border: 2px solid var(--ink);
-      border-radius: 8px;
-      background-color: #ffffff;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-      font-variant-numeric: tabular-nums;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
 
     th {
       background-color: var(--ink);
@@ -385,49 +321,156 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
+    th:first-child, th:nth-child(2), th:last-child { text-align: center; }
 
-    th:first-child, th:nth-child(2), th:last-child {
-      text-align: center;
-    }
+    td { padding: 9px 12px; border-bottom: 1.5px solid #e4e4e7; text-align: right; font-family: var(--font-mono); font-weight: 600; }
+    td:first-child, td:nth-child(2), td:last-child { text-align: center; font-family: var(--font-sans); }
 
-    td {
-      padding: 9px 12px;
-      border-bottom: 1.5px solid #e4e4e7;
-      text-align: right;
-      font-family: var(--font-mono);
-      font-weight: 600;
-    }
-
-    td:first-child, td:nth-child(2), td:last-child {
-      text-align: center;
-      font-family: var(--font-sans);
-    }
-
-    tr:nth-child(even) td {
-      background-color: #f9f9fb;
-    }
-
-    tr:hover td {
-      background-color: #f3efff;
-    }
+    tr:nth-child(even) td { background-color: #f9f9fb; }
+    tr:hover td { background-color: #f3efff; }
 
     .col-iter { color: var(--iter-blue); font-weight: 800; }
     .col-rec  { color: var(--rec-magenta); font-weight: 800; }
 
-    .win-badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 5px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      border: 1.5px solid var(--ink);
-    }
+    .win-badge { display: inline-block; padding: 3px 9px; border-radius: 5px; font-size: 0.74rem; font-weight: 800; border: 1.5px solid var(--ink); }
     .win-iter { background-color: var(--iter-blue); color: #ffffff; }
     .win-rec  { background-color: var(--rec-magenta); color: #ffffff; }
     .win-none { background-color: #e4e4e7; color: var(--ink); border-color: #a1a1aa; }
+
+    /* PANEL KESIMPULAN OTOMATIS */
+    .summary-banner {
+      display: none;
+      margin-top: 22px;
+      padding: 16px 20px;
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 5px 5px 0px var(--ink);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .summary-banner.show { display: block; }
+    .summary-banner strong.iter { color: #0066ff; }
+    .summary-banner strong.rec  { color: #ff2e63; }
+
+    /* POP-UP MODAL INFO TIM */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 24, 0.45);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 7px 7px 0px var(--ink);
+      padding: 22px;
+    }
+    .modal-card h3 {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 8px;
+    }
+    .modal-card ul {
+      margin: 8px 0 16px;
+      padding-left: 18px;
+      line-height: 1.7;
+      font-size: 0.9rem;
+    }
+
+    /* LATAR BELAKANG GRADASI PASTEL BERGERAK + GRID + MATAHARI + AWAN */
+    .animated-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(180deg, #8db8ff 0%, #d4b8f8 45%, #f9cbe0 72%, #f6c99b 100%);
+      background-size: 160% 160%;
+      animation: skyShift 12s ease-in-out infinite alternate;
+      overflow: hidden;
+    }
+
+    .animated-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.28) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    @keyframes skyShift {
+      0% { background-position: 50% 0%; }
+      100% { background-position: 50% 100%; }
+    }
+
+    .sun-orb {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 35% 35%,
+        rgba(255, 245, 195, 0.95) 0%,
+        rgba(255, 198, 130, 0.8) 45%,
+        rgba(249, 152, 180, 0.35) 75%,
+        rgba(249, 152, 180, 0) 100%
+      );
+      filter: blur(18px);
+      top: 6%;
+      left: -380px;
+      pointer-events: none;
+      animation: sunArc 20s linear infinite;
+      animation-delay: -6s;
+    }
+
+    @keyframes sunArc {
+      0%   { transform: translate(0, 20px) scale(0.9); opacity: 0.55; }
+      50%  { transform: translate(calc(50vw + 210px), -40px) scale(1.1); opacity: 0.95; }
+      100% { transform: translate(calc(100vw + 420px), 20px) scale(0.9); opacity: 0.55; }
+    }
+
+    .cloud {
+      position: absolute;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      filter: blur(2px);
+      pointer-events: none;
+      animation: cloudDrift 28s linear infinite;
+    }
+    .cloud::before, .cloud::after { content: ""; position: absolute; background: inherit; border-radius: 50%; }
+    .cloud::before { width: 72px; height: 72px; top: -34px; left: 32px; }
+    .cloud::after  { width: 54px; height: 54px; top: -24px; right: 34px; }
+
+    .cloud-1 { width: 210px; top: 10%; left: -260px; animation-duration: 34s; animation-delay: -6s; }
+    .cloud-2 { width: 170px; top: 22%; left: -220px; animation-duration: 26s; animation-delay: -14s; transform: scale(0.85); }
+
+    @keyframes cloudDrift {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 340px)); }
+    }
   </style>
 </head>
 <body>
+<div class="animated-bg">
+  <div class="sun-orb"></div>
+  <div class="cloud cloud-1"></div>
+  <div class="cloud cloud-2"></div>
+</div>
 
 <div class="container">
   <!-- HEADER -->
@@ -439,12 +482,12 @@
     <div class="header-badges">
       <span class="h-pill">200.000 runs/sample</span>
       <span class="h-pill orange">Kompleksitas: O(log n)</span>
+      <button type="button" class="mini-btn" onclick="openInfoModal()">ℹ️ Info Tim</button>
     </div>
   </header>
 
-  <!-- BARIS ATAS: KIRI (KONFIGURASI) | KANAN (HASIL & METRIK) -->
+  <!-- BARIS ATAS -->
   <div class="grid-top">
-    <!-- KIRI -->
     <div class="card">
       <div class="card-header">
         <h2><span class="num-box" style="background: var(--mixpanel-purple);">1</span> Sumber Data BPS & Konfigurasi</h2>
@@ -503,7 +546,6 @@
       </div>
     </div>
 
-    <!-- KANAN -->
     <div class="card">
       <div class="card-header">
         <h2><span class="num-box" style="background: var(--accent-orange);">2</span> Hasil Pencarian & Metrik</h2>
@@ -535,24 +577,28 @@
     </div>
   </div>
 
-  <!-- BARIS BAWAH: KIRI (GRAFIK MIXPANEL) | KANAN (TABEL ANALITIK) -->
+  <!-- BARIS BAWAH -->
   <div class="grid-bottom">
-    <!-- KIRI: GRAFIK -->
     <div class="card">
       <div class="card-header">
         <h2><span class="num-box" style="background: var(--iter-blue);">3</span> Grafik Running Time</h2>
-        <span class="tag-pill">BIRU: ITERATIF | MAGENTA: REKURSIF</span>
+        <div class="card-actions">
+          <span class="tag-pill">BIRU: ITERATIF | MAGENTA: REKURSIF</span>
+          <button type="button" class="mini-btn" onclick="downloadChartPNG()">⬇ PNG</button>
+        </div>
       </div>
       <div class="chart-box">
         <canvas id="runtimeChart"></canvas>
       </div>
     </div>
 
-    <!-- KANAN: TABEL -->
     <div class="card">
       <div class="card-header">
         <h2><span class="num-box" style="background: var(--rec-magenta);">4</span> Tabel Perbandingan Waktu</h2>
-        <span class="tag-pill" id="recordCounter">0 BARIS</span>
+        <div class="card-actions">
+          <span class="tag-pill" id="recordCounter">0 BARIS</span>
+          <button type="button" class="mini-btn" onclick="exportTableCSV()">⬇ CSV</button>
+        </div>
       </div>
       <div class="table-box">
         <table>
@@ -577,10 +623,33 @@
       </div>
     </div>
   </div>
+
+  <!-- KESIMPULAN OTOMATIS -->
+  <div id="liveSummaryBox" class="summary-banner"></div>
+</div>
+
+<!-- POP-UP MODAL INFO TIM -->
+<div id="infoModal" class="modal-overlay" onclick="if(event.target === this) closeInfoModal()">
+  <div class="modal-card">
+    <h3>Tentang Proyek & Tim</h3>
+    <p style="margin:0 0 8px; font-size:0.88rem; color:var(--text-secondary);">
+      <b>Tugas Besar Analisis Kompleksitas Algoritma (AKA)</b><br>
+      Studi Kasus: Pencarian Binary Search (Iteratif vs Rekursif) pada Dataset Jumlah Penduduk BPS.
+    </p>
+    <ul>
+      <li><b>Muhamad Mirza Agusta</b></li>
+      <li><b>Muhammad Habil Ikhtizam</b></li>
+      <li><b>Devia Dian Indriyanti</b></li>
+    </ul>
+    <div style="background:#f3efff; border:2px solid var(--ink); border-radius:8px; padding:10px 12px; font-family:var(--font-mono); font-size:0.82rem; margin-bottom:14px;">
+      Kompleksitas Waktu: <b>O(log n)</b><br>
+      Maks. Langkah: <b>⌊log₂(n)⌋ + 1</b>
+    </div>
+    <button type="button" class="btn-primary" onclick="closeInfoModal()" style="width:100%;">Tutup</button>
+  </div>
 </div>
 
 <script>
-  // Dataset Default BPS (35 Kabupaten/Kota di Jawa Tengah)
   let activeBPSData = [
     { wilayah: "Kota Magelang", penduduk: 122150 },
     { wilayah: "Kota Salatiga", penduduk: 198971 },
@@ -627,7 +696,6 @@
   }
   renderPreview();
 
-  // Parser File CSV BPS Otomatis
   document.getElementById("csvFileInput").addEventListener("change", function (e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -643,7 +711,6 @@
       for (let i = 0; i < lines.length; i++) {
         const cols = lines[i].split(new RegExp(`${delimiter}(?=(?:(?:[^"]*"){2})*[^"]*$)`)).map(c => c.replace(/^"|"$/g, "").trim());
         if (cols.length < 2) continue;
-
         const t = cols.findIndex(v => /^total$/i.test(v));
         if (t !== -1) { totalCol = t; continue; }
 
@@ -651,9 +718,7 @@
         if (nameCol === -1) continue;
         const regionName = cols[nameCol];
         const toNum = v => Number((v || "").replace(/[.,]/g, "") || NaN);
-        const popValue = totalCol !== -1
-          ? toNum(cols[totalCol])
-          : toNum(cols.slice(nameCol + 1).find(v => toNum(v) > 100));
+        const popValue = totalCol !== -1 ? toNum(cols[totalCol]) : toNum(cols.slice(nameCol + 1).find(v => toNum(v) > 100));
 
         if (regionName && !isNaN(popValue) && !/^(jumlah|total|indonesia|provinsi|kabupaten\/kota)/i.test(regionName)) {
           parsed.push({ wilayah: regionName, penduduk: popValue });
@@ -691,76 +756,48 @@
     for (let i = 0; i < n; i++) {
       const sample = activeBPSData[i % activeBPSData.length];
       currentPop += Math.floor(Math.random() * 50) + 15;
-      dataset.push({
-        wilayah: `${sample.wilayah} (Data #${i + 1})`,
-        penduduk: currentPop
-      });
+      dataset.push({ wilayah: `${sample.wilayah} (Data #${i + 1})`, penduduk: currentPop });
     }
     return dataset;
   }
 
-  // ALGORITMA 1: BINARY SEARCH ITERATIF
   function binarySearchIterative(arr, target) {
-    let low = 0;
-    let high = arr.length - 1;
-    let steps = 0;
-
+    let low = 0, high = arr.length - 1, steps = 0;
     while (low <= high) {
       steps++;
       const mid = Math.floor((low + high) / 2);
-      if (arr[mid].penduduk === target) {
-        return { index: mid, steps: steps };
-      } else if (arr[mid].penduduk < target) {
-        low = mid + 1;
-      } else {
-        high = mid - 1;
-      }
+      if (arr[mid].penduduk === target) return { index: mid, steps };
+      else if (arr[mid].penduduk < target) low = mid + 1;
+      else high = mid - 1;
     }
-    return { index: -1, steps: steps };
+    return { index: -1, steps };
   }
 
-  // ALGORITMA 2: BINARY SEARCH REKURSIF
   function binarySearchRecursive(arr, target, low = 0, high = arr.length - 1, steps = 0) {
-    if (low > high) {
-      return { index: -1, steps: steps };
-    }
+    if (low > high) return { index: -1, steps };
     steps++;
     const mid = Math.floor((low + high) / 2);
-
-    if (arr[mid].penduduk === target) {
-      return { index: mid, steps: steps };
-    } else if (arr[mid].penduduk < target) {
-      return binarySearchRecursive(arr, target, mid + 1, high, steps);
-    } else {
-      return binarySearchRecursive(arr, target, low, mid - 1, steps);
-    }
+    if (arr[mid].penduduk === target) return { index: mid, steps };
+    else if (arr[mid].penduduk < target) return binarySearchRecursive(arr, target, mid + 1, high, steps);
+    else return binarySearchRecursive(arr, target, low, mid - 1, steps);
   }
 
   function getTargetByScenario(dataset, scenario) {
     const n = dataset.length;
-    if (scenario === "best") {
-      return dataset[Math.floor((n - 1) / 2)].penduduk;
-    } else if (scenario === "average") {
-      return dataset[Math.floor(n * 0.25)].penduduk;
-    } else if (scenario === "worst") {
-      return Number.MAX_SAFE_INTEGER;
-    } else {
-      return Number(document.getElementById("manualTarget").value) || dataset[0].penduduk;
-    }
+    if (scenario === "best") return dataset[Math.floor((n - 1) / 2)].penduduk;
+    if (scenario === "average") return dataset[Math.floor(n * 0.25)].penduduk;
+    if (scenario === "worst") return Number.MAX_SAFE_INTEGER;
+    return Number(document.getElementById("manualTarget").value) || dataset[0].penduduk;
   }
 
   function measureExecutionTime(fn, runs = 200000) {
     const start = performance.now();
     let res;
-    for (let i = 0; i < runs; i++) {
-      res = fn();
-    }
+    for (let i = 0; i < runs; i++) res = fn();
     const end = performance.now();
-    const avgMicroseconds = ((end - start) * 1000) / runs;
-    return { avgTime: avgMicroseconds, result: res };
+    return { avgTime: ((end - start) * 1000) / runs, result: res };
   }
 
-  // CHART.JS MIXPANEL BOLD LINES (BIRU ELEKTRIK VS MAGENTA)
   const ctx = document.getElementById("runtimeChart").getContext("2d");
   const runtimeChart = new Chart(ctx, {
     type: "line",
@@ -798,6 +835,7 @@
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      devicePixelRatio: Math.max(window.devicePixelRatio || 1, 2),
       interaction: { mode: "index", intersect: false },
       plugins: {
         legend: {
@@ -855,8 +893,7 @@
           ? `<span class="win-badge win-iter">Iteratif</span>`
           : `<span class="win-badge win-rec">Rekursif</span>`;
       }
-
-      const row = `
+      tbody.innerHTML += `
         <tr>
           <td><b>${r.n.toLocaleString("id-ID")}</b></td>
           <td style="font-weight: 700;">${r.scenario}</td>
@@ -864,10 +901,48 @@
           <td class="col-iter">${r.iterTime !== null ? r.iterTime.toFixed(4) : "—"}</td>
           <td class="col-rec">${r.recTime !== null ? r.recTime.toFixed(4) : "—"}</td>
           <td>${badgeHtml}</td>
-        </tr>
-      `;
-      tbody.innerHTML += row;
+        </tr>`;
     });
+
+    updateLiveSummary();
+  }
+
+  function updateLiveSummary() {
+    const box = document.getElementById("liveSummaryBox");
+    if (!box) return;
+
+    const valid = history.filter(r => r.iterTime !== null && r.recTime !== null);
+    if (valid.length === 0) {
+      box.classList.remove("show");
+      box.innerHTML = "";
+      return;
+    }
+
+    let iterWins = 0, recWins = 0, totalDiffPercent = 0;
+    valid.forEach(r => {
+      if (r.iterTime < r.recTime) {
+        iterWins++;
+        totalDiffPercent += ((r.recTime - r.iterTime) / r.recTime) * 100;
+      } else if (r.recTime < r.iterTime) {
+        recWins++;
+        totalDiffPercent += ((r.iterTime - r.recTime) / r.iterTime) * 100;
+      }
+    });
+
+    const total = valid.length;
+    const avgDiff = (totalDiffPercent / total).toFixed(1);
+    let winnerHtml = "";
+
+    if (iterWins > recWins) {
+      winnerHtml = `algoritma <strong class="iter">Iteratif</strong> unggul lebih cepat pada <strong>${iterWins}/${total}</strong> kasus dengan rata-rata selisih sekitar <strong>${avgDiff}%</strong> dibanding Rekursif.`;
+    } else if (recWins > iterWins) {
+      winnerHtml = `algoritma <strong class="rec">Rekursif</strong> unggul lebih cepat pada <strong>${recWins}/${total}</strong> kasus dengan rata-rata selisih sekitar <strong>${avgDiff}%</strong> dibanding Iteratif.`;
+    } else {
+      winnerHtml = `performa <strong class="iter">Iteratif</strong> dan <strong class="rec">Rekursif</strong> imbang pada <strong>${total}</strong> kasus pengujian yang dijalankan.`;
+    }
+
+    box.innerHTML = `<strong>Kesimpulan Otomatis:</strong> Dari ${total} skenario yang diuji, ${winnerHtml}`;
+    box.classList.add("show");
   }
 
   function parseSizes() {
@@ -886,18 +961,12 @@
       return;
     }
 
-    let detail = "";
-    let lastIter = "— µs";
-    let lastRec = "— µs";
-    let lastSteps = "—";
-
+    let detail = "", lastIter = "— µs", lastRec = "— µs", lastSteps = "—";
     sizes.forEach(n => {
       const dataset = getDatasetForSize(n, useExact);
       const target = getTargetByScenario(dataset, scenario);
-      const iterData = method !== "recursive"
-        ? measureExecutionTime(() => binarySearchIterative(dataset, target)) : null;
-      const recData = method !== "iterative"
-        ? measureExecutionTime(() => binarySearchRecursive(dataset, target)) : null;
+      const iterData = method !== "recursive" ? measureExecutionTime(() => binarySearchIterative(dataset, target)) : null;
+      const recData = method !== "iterative" ? measureExecutionTime(() => binarySearchRecursive(dataset, target)) : null;
       const res = (iterData || recData).result;
       const found = res.index !== -1 ? dataset[res.index] : null;
 
@@ -906,7 +975,7 @@
       lastSteps = `${res.steps} / ${Math.floor(Math.log2(n)) + 1}`;
 
       history.push({
-        n: n,
+        n,
         scenario: scenario.toUpperCase(),
         steps: res.steps,
         iterTime: iterData ? iterData.avgTime : null,
@@ -936,7 +1005,48 @@
     document.getElementById("kpiSteps").textContent = "—";
     document.getElementById("singleResult").innerHTML = "Hasil sudah di-reset. Silakan klik <b>Jalankan Benchmark Grafik</b> kembali.";
   }
-</script>
 
+  function openInfoModal() {
+    document.getElementById("infoModal").classList.add("open");
+  }
+
+  function closeInfoModal() {
+    document.getElementById("infoModal").classList.remove("open");
+  }
+
+  function downloadChartPNG() {
+    const canvas = document.getElementById("runtimeChart");
+    const link = document.createElement("a");
+    link.download = "grafik-binary-search.png";
+    link.href = canvas.toDataURL("image/png", 1.0);
+    link.click();
+  }
+
+  function exportTableCSV() {
+    if (!history.length) {
+      alert("Belum ada data di tabel. Jalankan benchmark dulu ya!");
+      return;
+    }
+    const headers = ["Input (n)", "Skenario", "Langkah", "Iteratif (us)", "Rekursif (us)", "Lebih Cepat"];
+    const rows = history.map(r => {
+      const winner = (r.iterTime !== null && r.recTime !== null)
+        ? (r.iterTime < r.recTime ? "Iteratif" : "Rekursif")
+        : "-";
+      return [
+        r.n,
+        r.scenario,
+        r.steps,
+        r.iterTime !== null ? r.iterTime.toFixed(4) : "",
+        r.recTime !== null ? r.recTime.toFixed(4) : "",
+        winner
+      ].join(",");
+    });
+    const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "hasil-benchmark-binary-search.csv";
+    link.click();
+  }
+</script>
 </body>
 </html>
