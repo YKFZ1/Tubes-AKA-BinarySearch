@@ -94,7 +94,9 @@ document.getElementById("dataModeSelect").addEventListener("change", function ()
 });
 
 document.getElementById("caseSelect").addEventListener("change", function () {
-  document.getElementById("manualBox").style.display = this.value === "manual" ? "block" : "none";
+  const isManual = this.value === "manual";
+  document.getElementById("manualBox").style.display = isManual ? "block" : "none";
+  document.getElementById("scenarioGrid").classList.toggle("single-col", !isManual);
 });
 
 function getDatasetForSize(n, useExact) {
@@ -184,6 +186,14 @@ const runtimeChart = new Chart(ctx, {
     responsive: true,
     maintainAspectRatio: false,
     devicePixelRatio: Math.max(window.devicePixelRatio || 1, 2),
+    layout: {
+      padding: {
+        top: 6,
+        right: 8,
+        bottom: 10,
+        left: 4
+      }
+    },
     interaction: { mode: "index", intersect: false },
     plugins: {
       legend: {

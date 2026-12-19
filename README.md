@@ -9,8 +9,6 @@ Web dashboard interaktif untuk Tugas Besar **Analisis Kompleksitas Algoritma (AK
 ## 📸 Preview Dashboard
 ![Preview Dashboard](preview.png)
 
-*(Ambil screenshot halaman web terbaru, simpan dengan nama `preview.png` di folder utama repo ini agar gambar tampil otomatis.)*
-
 ---
 
 ## ✨ Fitur Utama

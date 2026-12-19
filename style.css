@@ -44,7 +44,7 @@ header {
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 16px;
 }
 
 header h1 {
@@ -63,9 +63,10 @@ header p {
 
 .header-badges {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
 }
 
 .h-pill {
@@ -114,9 +115,15 @@ header p {
 
 .grid-bottom {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 20px;
   align-items: stretch;
+}
+
+.grid-bottom > .card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 @media (max-width: 1024px) {
@@ -188,6 +195,7 @@ header p {
 
 /* FORM INPUT */
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-grid.single-col { grid-template-columns: 1fr; }
 @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
 
 label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
@@ -275,12 +283,13 @@ button.btn-reset:hover { background-color: var(--rec-tint); }
 .kpi-val { font-family: var(--font-mono); font-size: 1.08rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 .detail-box {
+  display: block;
   background-color: #fafafa;
   border: 2px solid var(--ink);
   border-radius: 8px;
-  padding: 14px;
-  font-size: 0.86rem;
-  line-height: 1.65;
+  padding: 16px;
+  font-size: 0.88rem;
+  line-height: 1.75;
   color: var(--text-secondary);
   flex-grow: 1;
 }
@@ -295,8 +304,33 @@ button.btn-reset:hover { background-color: var(--rec-tint); }
 }
 
 /* CHART & TABLE */
-.chart-box { position: relative; width: 100%; height: 360px; }
-.table-box { height: 360px; overflow-y: auto; border: 2px solid var(--ink); border-radius: 8px; background-color: #ffffff; }
+.chart-box,
+.table-box {
+  width: 100%;
+  height: 380px;
+  min-height: 380px;
+  max-height: 380px;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.chart-box {
+  position: relative;
+  padding: 6px 4px 8px 4px;
+}
+
+.chart-box canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.table-box {
+  overflow-y: auto;
+  overflow-x: auto;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background-color: #ffffff;
+}
 
 table { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
 
