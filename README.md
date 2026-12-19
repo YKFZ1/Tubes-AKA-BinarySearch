@@ -34,8 +34,8 @@ Web dashboard interaktif untuk Tugas Besar **Analisis Kompleksitas Algoritma (AK
 
 ## 👥 Tim Pengembang
 - **Muhamad Mirza Agusta**
-- **Habil**
-- **Devia**
+- **Muhammad Habil Ikhtizam**
+- **Devia Dian Indriyanti**
 
 ---
 
