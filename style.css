@@ -489,12 +489,73 @@ tr:hover td { background-color: #f3efff; }
 .cloud::before { width: 72px; height: 72px; top: -34px; left: 32px; }
 .cloud::after  { width: 54px; height: 54px; top: -24px; right: 34px; }
 
-.cloud-1 { width: 210px; top: 10%; left: -260px; animation-duration: 34s; animation-delay: -6s; }
-.cloud-2 { width: 170px; top: 22%; left: -220px; animation-duration: 26s; animation-delay: -14s; transform: scale(0.85); }
+.cloud-1 { width: 210px; top: 8%;  left: -260px; animation-duration: 36s; animation-delay: -6s;  opacity: 0.8; }
+.cloud-2 { width: 165px; top: 19%; left: -220px; animation-duration: 28s; animation-delay: -18s; transform: scale(0.85); opacity: 0.72; }
+.cloud-3 { width: 240px; top: 32%; left: -290px; animation-duration: 42s; animation-delay: -10s; transform: scale(0.95); opacity: 0.65; }
+.cloud-4 { width: 145px; top: 44%; left: -200px; animation-duration: 31s; animation-delay: -24s; transform: scale(0.75); opacity: 0.58; }
 
 @keyframes cloudDrift {
   0%   { transform: translateX(0); }
   100% { transform: translateX(calc(100vw + 340px)); }
+}
+
+/* BURUNG SILUET TERBANG */
+.bird-container {
+  position: absolute;
+  left: -60px;
+  pointer-events: none;
+  animation: flyAcross linear infinite;
+}
+
+.bird {
+  width: 18px;
+  height: 8px;
+  position: relative;
+}
+
+.bird::before,
+.bird::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 6px;
+  border-top: 2.2px solid rgba(30, 20, 40, 0.7);
+  border-radius: 50% 50% 0 0;
+}
+
+.bird::before {
+  left: 0;
+  transform-origin: right bottom;
+  animation: wingLeft 0.55s ease-in-out infinite alternate;
+}
+
+.bird::after {
+  right: 0;
+  transform-origin: left bottom;
+  animation: wingRight 0.55s ease-in-out infinite alternate;
+}
+
+.bird-1 { top: 15%; animation-duration: 18s; animation-delay: -2s;  transform: scale(1.0); }
+.bird-2 { top: 18%; animation-duration: 21s; animation-delay: -9s;  transform: scale(0.75); }
+.bird-3 { top: 24%; animation-duration: 16s; animation-delay: -13s; transform: scale(0.6); }
+
+@keyframes flyAcross {
+  0%   { transform: translateX(0) translateY(0); }
+  25%  { transform: translateX(28vw) translateY(-12px); }
+  50%  { transform: translateX(56vw) translateY(6px); }
+  75%  { transform: translateX(84vw) translateY(-8px); }
+  100% { transform: translateX(calc(100vw + 120px)) translateY(0); }
+}
+
+@keyframes wingLeft {
+  0%   { transform: rotate(-18deg); }
+  100% { transform: rotate(22deg); }
+}
+
+@keyframes wingRight {
+  0%   { transform: rotate(18deg); }
+  100% { transform: rotate(-22deg); }
 }
 
 /* STEP-BY-STEP TRACE */

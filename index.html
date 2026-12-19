@@ -10,8 +10,17 @@
 <body>
 <div class="animated-bg">
   <div class="sun-orb"></div>
+
+  <!-- Awan lebih banyak dengan variasi posisi & kecepatan -->
   <div class="cloud cloud-1"></div>
   <div class="cloud cloud-2"></div>
+  <div class="cloud cloud-3"></div>
+  <div class="cloud cloud-4"></div>
+
+  <!-- Burung siluet terbang melintasi sunset -->
+  <div class="bird-container bird-1"><div class="bird"></div></div>
+  <div class="bird-container bird-2"><div class="bird"></div></div>
+  <div class="bird-container bird-3"><div class="bird"></div></div>
 </div>
 
 <div class="container">
@@ -25,7 +34,9 @@
       <span class="h-pill">200.000 runs/sample</span>
       <span class="h-pill orange">Kompleksitas: O(log n)</span>
       <button type="button" class="mini-btn" onclick="openTeoriModal()">📖 Teori</button>
+      <button type="button" class="mini-btn" onclick="openDatasetModal()">📊 Data</button>
       <button type="button" class="mini-btn" onclick="openInfoModal()">ℹ️ Info Tim</button>
+      <button type="button" class="mini-btn" id="soundToggleBtn" onclick="toggleSound()">🔊 SFX: ON</button>
     </div>
   </header>
 
@@ -252,6 +263,34 @@
       Maks. Langkah: <b>⌊log₂(n)⌋ + 1</b>
     </div>
     <button type="button" class="btn-primary" onclick="closeInfoModal()" style="width:100%;">Tutup</button>
+  </div>
+</div>
+
+<!-- POP-UP MODAL DATASET LENGKAP -->
+<div id="datasetModal" class="modal-overlay" onclick="if(event.target === this) closeDatasetModal()">
+  <div class="modal-card teori-card">
+    <h3>Dataset Aktif (Terurut Ascending)</h3>
+    <input
+      type="text"
+      id="datasetSearchInput"
+      placeholder="Cari nama wilayah (contoh: Banyumas, Semarang)..."
+      oninput="renderDatasetTable(this.value)"
+      style="margin-bottom: 10px;"
+    />
+    <div id="datasetCountInfo" style="font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 8px;"></div>
+    <div style="max-height: 50vh; overflow-y: auto; border: 2px solid var(--ink); border-radius: 8px;">
+      <table class="teori-table" style="margin: 0;">
+        <thead>
+          <tr>
+            <th>Indeks</th>
+            <th style="text-align: left;">Wilayah</th>
+            <th style="text-align: right;">Jumlah Penduduk</th>
+          </tr>
+        </thead>
+        <tbody id="datasetModalBody"></tbody>
+      </table>
+    </div>
+    <button type="button" class="btn-primary" onclick="closeDatasetModal()" style="width: 100%; margin-top: 14px;">Tutup</button>
   </div>
 </div>
 

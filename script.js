@@ -456,3 +456,102 @@ function renderTrace(dataset, target) {
   badge.textContent = `${step} LANGKAH (n = ${dataset.length.toLocaleString("id-ID")})`;
   container.innerHTML = rows.join("");
 }
+
+function openDatasetModal() {
+  document.getElementById("datasetSearchInput").value = "";
+  renderDatasetTable("");
+  document.getElementById("datasetModal").classList.add("open");
+}
+
+function closeDatasetModal() {
+  document.getElementById("datasetModal").classList.remove("open");
+}
+
+function renderDatasetTable(keyword) {
+  const tbody = document.getElementById("datasetModalBody");
+  const info = document.getElementById("datasetCountInfo");
+  const q = (keyword || "").trim().toLowerCase();
+
+  const filtered = activeBPSData
+    .map((item, idx) => ({ ...item, idx }))
+    .filter(item => item.wilayah.toLowerCase().includes(q));
+
+  info.textContent = `Menampilkan ${filtered.length} dari ${activeBPSData.length} wilayah`;
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="3" style="padding: 18px; color: var(--text-muted);">Wilayah tidak ditemukan.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered
+    .map(
+      item => `
+        <tr>
+          <td style="font-family: var(--font-mono); font-weight: 700;">${item.idx}</td>
+          <td style="text-align: left; font-weight: 600;">${item.wilayah}</td>
+          <td style="text-align: right; font-family: var(--font-mono);">${item.penduduk.toLocaleString("id-ID")}</td>
+        </tr>`
+    )
+    .join("");
+}
+
+// === EFEK SUARA HALUS (WEB AUDIO API) ===
+let soundEnabled = true;
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  return audioCtx;
+}
+
+function playSfx(type = "click") {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    const now = ctx.currentTime;
+    if (type === "click") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(320, now + 0.06);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    } else if (type === "pop") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(380, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.08);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+  } catch (error) {
+    console.warn("SFX tidak dapat diputar:", error);
+  }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById("soundToggleBtn");
+  btn.textContent = soundEnabled ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+  if (soundEnabled) playSfx("pop");
+}
+
+// Otomatis bunyi untuk semua tombol utama
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn || btn.id === "soundToggleBtn") return;
+  if (btn.classList.contains("btn-primary")) {
+    playSfx("pop");
+  } else {
+    playSfx("click");
+  }
+});
