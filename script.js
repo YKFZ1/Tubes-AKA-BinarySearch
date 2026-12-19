@@ -245,6 +245,8 @@ function updateChartAndTable(records) {
   runtimeChart.update();
 
   records.forEach(r => {
+    const iterClass = (r.iterTime !== null && r.recTime !== null && r.iterTime <= r.recTime) ? "cell-win-iter" : "";
+    const recClass = (r.iterTime !== null && r.recTime !== null && r.recTime < r.iterTime) ? "cell-win-rec" : "";
     let badgeHtml = `<span class="win-badge win-none">—</span>`;
     if (r.iterTime !== null && r.recTime !== null) {
       badgeHtml = r.iterTime < r.recTime
@@ -256,8 +258,8 @@ function updateChartAndTable(records) {
         <td><b>${r.n.toLocaleString("id-ID")}</b></td>
         <td style="font-weight: 700;">${r.scenario}</td>
         <td>${r.steps}</td>
-        <td class="col-iter">${r.iterTime !== null ? r.iterTime.toFixed(4) : "—"}</td>
-        <td class="col-rec">${r.recTime !== null ? r.recTime.toFixed(4) : "—"}</td>
+        <td class="col-iter ${iterClass}">${r.iterTime !== null ? r.iterTime.toFixed(4) : "—"}</td>
+        <td class="col-rec ${recClass}">${r.recTime !== null ? r.recTime.toFixed(4) : "—"}</td>
         <td>${badgeHtml}</td>
       </tr>`;
   });
@@ -363,6 +365,61 @@ function resetResults() {
   document.getElementById("kpiRec").textContent = "— µs";
   document.getElementById("kpiSteps").textContent = "—";
   document.getElementById("singleResult").innerHTML = "Hasil sudah di-reset. Silakan klik <b>Jalankan Benchmark Grafik</b> kembali.";
+}
+
+function runAllScenarios() {
+  const useExact = document.getElementById("dataModeSelect").value === "exact_bps";
+  const method = document.getElementById("methodSelect").value;
+  const sizes = useExact ? [activeBPSData.length] : parseSizes();
+  if (!sizes) {
+    alert("Isi n dengan angka 1 sampai 500.000, pisahkan dengan koma. Contoh: 10, 50, 120, 300");
+    return;
+  }
+
+  // Bersihkan hasil sebelumnya supaya tabel & grafik rapi untuk 3 skenario
+  history.length = 0;
+
+  const scenarios = ["best", "average", "worst"];
+  let lastIter = "— µs", lastRec = "— µs", lastSteps = "—";
+  let lastDetail = "";
+
+  sizes.forEach(n => {
+    const dataset = getDatasetForSize(n, useExact);
+    scenarios.forEach(scenario => {
+      const target = getTargetByScenario(dataset, scenario);
+      renderTrace(dataset, target);
+
+      const iterData = method !== "recursive" ? measureExecutionTime(() => binarySearchIterative(dataset, target)) : null;
+      const recData = method !== "iterative" ? measureExecutionTime(() => binarySearchRecursive(dataset, target)) : null;
+      const res = (iterData || recData).result;
+      const found = res.index !== -1 ? dataset[res.index] : null;
+
+      lastIter = iterData ? `${iterData.avgTime.toFixed(4)} µs` : "— µs";
+      lastRec = recData ? `${recData.avgTime.toFixed(4)} µs` : "— µs";
+      lastSteps = `${res.steps} / ${Math.floor(Math.log2(n)) + 1}`;
+
+      history.push({
+        n,
+        scenario: scenario.toUpperCase(),
+        steps: res.steps,
+        iterTime: iterData ? iterData.avgTime : null,
+        recTime: recData ? recData.avgTime : null
+      });
+
+      lastDetail = `
+        <b>Mode Demo:</b> Perbandingan 3 Skenario (Best, Average, Worst)<br>
+        <b>Ukuran Data Terakhir (n):</b> ${n.toLocaleString("id-ID")} wilayah<br>
+        <b>Status Pencarian (Worst):</b> ${found ? `Ditemukan (${found.wilayah})` : "Data tidak ditemukan"}<br>
+        <b>Langkah Maksimal:</b> ${res.steps} kali (teori maks: ⌊log₂(${n})⌋ + 1 = ${Math.floor(Math.log2(n)) + 1})
+      `;
+    });
+  });
+
+  document.getElementById("kpiIter").textContent = lastIter;
+  document.getElementById("kpiRec").textContent = lastRec;
+  document.getElementById("kpiSteps").textContent = lastSteps;
+  document.getElementById("singleResult").innerHTML = lastDetail;
+  updateChartAndTable(history);
 }
 
 function openTeoriModal() {
