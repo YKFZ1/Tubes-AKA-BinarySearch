@@ -245,7 +245,7 @@ const runtimeChart = new Chart(ctx, {
       },
       y: {
         beginAtZero: true,
-        suggestedMax: 0.02,
+        suggestedMax: 0.015,
         grid: { color: "#e4e4e7" },
         ticks: { color: "#141418", font: { family: "'JetBrains Mono', monospace", weight: "600", size: 11 } },
         title: { display: true, text: "Running Time Rata-Rata (µs)", color: "#141418", font: { weight: "800", size: 12 } }
