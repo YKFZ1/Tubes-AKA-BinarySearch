@@ -146,13 +146,17 @@ function warmUpBinarySearch() {
     penduduk: i * 100
   }));
 
-  for (let i = 0; i < 5000; i++) {
-    binarySearchIterative(warmupArray, 15000);
-    binarySearchRecursive(warmupArray, 15000);
+  const midTarget = warmupArray[149].penduduk;
+  const missTarget = Number.MAX_SAFE_INTEGER;
+  for (let i = 0; i < 50000; i++) {
+    binarySearchIterative(warmupArray, midTarget);
+    binarySearchIterative(warmupArray, missTarget);
+    binarySearchRecursive(warmupArray, midTarget);
+    binarySearchRecursive(warmupArray, missTarget);
   }
 }
 
-function measureExecutionTime(fn, runs = 50000, batches = 5) {
+function measureExecutionTime(fn, runs = 250000, batches = 7) {
   const samples = [];
   let res;
 
@@ -165,6 +169,7 @@ function measureExecutionTime(fn, runs = 50000, batches = 5) {
     samples.push((elapsed * 1000) / runs);
   }
 
+  // Ambil median dari 7 batch agar bebas spike CPU.
   samples.sort((a, b) => a - b);
   const medianTime = samples[Math.floor(samples.length / 2)];
   return { avgTime: medianTime, medianTime, result: res };
@@ -346,10 +351,16 @@ function runTest() {
 
   warmUpBinarySearch();
   let detail = "", lastIter = "— µs", lastRec = "— µs", lastSteps = "—";
+  let lastDataset = null, lastTarget = null;
+
   sizes.forEach(n => {
     const dataset = getDatasetForSize(n, useExact);
     const target = getTargetByScenario(dataset, scenario);
-    renderTrace(dataset, target);
+
+    // Jangan render DOM di tengah benchmark; simpan untuk ditampilkan di akhir.
+    lastDataset = dataset;
+    lastTarget = target;
+
     const iterData = method !== "recursive" ? measureExecutionTime(() => binarySearchIterative(dataset, target)) : null;
     const recData = method !== "iterative" ? measureExecutionTime(() => binarySearchRecursive(dataset, target)) : null;
     const res = (iterData || recData).result;
@@ -374,6 +385,10 @@ function runTest() {
       <b>Jumlah Langkah:</b> ${res.steps} kali (teori maks: ⌊log₂(${n})⌋ + 1 = ${Math.floor(Math.log2(n)) + 1})
     `;
   });
+
+  if (lastDataset !== null) {
+    renderTrace(lastDataset, lastTarget);
+  }
 
   document.getElementById("kpiIter").textContent = lastIter;
   document.getElementById("kpiRec").textContent = lastRec;
@@ -407,12 +422,14 @@ function runAllScenarios() {
   const scenarios = ["best", "average", "worst"];
   let lastIter = "— µs", lastRec = "— µs", lastSteps = "—";
   let lastDetail = "";
+  let lastDataset = null, lastTarget = null;
 
   sizes.forEach(n => {
     const dataset = getDatasetForSize(n, useExact);
     scenarios.forEach(scenario => {
       const target = getTargetByScenario(dataset, scenario);
-      renderTrace(dataset, target);
+      lastDataset = dataset;
+      lastTarget = target;
 
       const iterData = method !== "recursive" ? measureExecutionTime(() => binarySearchIterative(dataset, target)) : null;
       const recData = method !== "iterative" ? measureExecutionTime(() => binarySearchRecursive(dataset, target)) : null;
@@ -439,6 +456,10 @@ function runAllScenarios() {
       `;
     });
   });
+
+  if (lastDataset !== null) {
+    renderTrace(lastDataset, lastTarget);
+  }
 
   document.getElementById("kpiIter").textContent = lastIter;
   document.getElementById("kpiRec").textContent = lastRec;
