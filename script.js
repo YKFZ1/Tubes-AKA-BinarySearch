@@ -156,9 +156,14 @@ function warmUpBinarySearch() {
   }
 }
 
-function measureExecutionTime(fn, runs = 250000, batches = 7) {
+function measureExecutionTime(fn, runs = 500000, batches = 7) {
   const samples = [];
   let res;
+
+  // Warm-up khusus untuk jalur fungsi yang sedang diukur.
+  for (let i = 0; i < 100000; i++) {
+    fn();
+  }
 
   for (let batch = 0; batch < batches; batch++) {
     const start = performance.now();
