@@ -140,12 +140,34 @@ function getTargetByScenario(dataset, scenario) {
   return Number(document.getElementById("manualTarget").value) || dataset[0].penduduk;
 }
 
-function measureExecutionTime(fn, runs = 200000) {
-  const start = performance.now();
+function warmUpBinarySearch() {
+  const warmupArray = Array.from({ length: 300 }, (_, i) => ({
+    wilayah: `Warm-up ${i}`,
+    penduduk: i * 100
+  }));
+
+  for (let i = 0; i < 5000; i++) {
+    binarySearchIterative(warmupArray, 15000);
+    binarySearchRecursive(warmupArray, 15000);
+  }
+}
+
+function measureExecutionTime(fn, runs = 50000, batches = 5) {
+  const samples = [];
   let res;
-  for (let i = 0; i < runs; i++) res = fn();
-  const end = performance.now();
-  return { avgTime: ((end - start) * 1000) / runs, result: res };
+
+  for (let batch = 0; batch < batches; batch++) {
+    const start = performance.now();
+    for (let i = 0; i < runs; i++) {
+      res = fn();
+    }
+    const elapsed = performance.now() - start;
+    samples.push((elapsed * 1000) / runs);
+  }
+
+  samples.sort((a, b) => a - b);
+  const medianTime = samples[Math.floor(samples.length / 2)];
+  return { avgTime: medianTime, medianTime, result: res };
 }
 
 const ctx = document.getElementById("runtimeChart").getContext("2d");
@@ -308,7 +330,8 @@ function updateLiveSummary() {
 function parseSizes() {
   const parts = document.getElementById("sizeInput").value.split(/[,;\s]+/).filter(Boolean);
   const sizes = parts.map(p => /^(\d+|\d{1,3}(\.\d{3})+)$/.test(p) ? Number(p.replace(/\./g, "")) : NaN);
-  return sizes.length && sizes.every(n => n >= 1 && n <= 500000) ? sizes : null;
+  if (!sizes.length || !sizes.every(n => n >= 1 && n <= 500000)) return null;
+  return [...new Set(sizes)].sort((a, b) => a - b);
 }
 
 function runTest() {
@@ -321,6 +344,7 @@ function runTest() {
     return;
   }
 
+  warmUpBinarySearch();
   let detail = "", lastIter = "— µs", lastRec = "— µs", lastSteps = "—";
   sizes.forEach(n => {
     const dataset = getDatasetForSize(n, useExact);
@@ -376,6 +400,7 @@ function runAllScenarios() {
     return;
   }
 
+  warmUpBinarySearch();
   // Bersihkan hasil sebelumnya supaya tabel & grafik rapi untuk 3 skenario
   history.length = 0;
 
