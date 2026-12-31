@@ -101,6 +101,17 @@
         </div>
       </div>
 
+      <div class="input-group">
+        <label for="repeatCount">Jumlah Pengulangan Rata-Rata per n (untuk akurasi timer):</label>
+        <input
+          type="number"
+          id="repeatCount"
+          value="100"
+          min="1"
+          max="10000"
+        />
+      </div>
+
       <div class="btn-group">
         <button type="button" class="btn-primary" onclick="runTest()">▶ Jalankan Benchmark Grafik</button>
         <button type="button" class="btn-demo" onclick="runAllScenarios()">⚡ Bandingkan 3 Skenario</button>
