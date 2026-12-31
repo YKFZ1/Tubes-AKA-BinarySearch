@@ -140,14 +140,7 @@ function getTargetByScenario(dataset, scenario) {
   return Number(document.getElementById("manualTarget").value) || dataset[0].penduduk;
 }
 
-function getRepeatCount() {
-  const repeatInput = document.getElementById("repeatCount");
-  const repeats = Math.max(1, parseInt(repeatInput?.value, 10) || 100);
-  return Math.min(repeats, 10000);
-}
-
-function measureExecutionTime(fn, runs) {
-  fn();
+function measureExecutionTime(fn, runs = 200000) {
   const start = performance.now();
   let res;
   for (let i = 0; i < runs; i++) res = fn();
@@ -322,7 +315,6 @@ function runTest() {
   const useExact = document.getElementById("dataModeSelect").value === "exact_bps";
   const method = document.getElementById("methodSelect").value;
   const scenario = document.getElementById("caseSelect").value;
-  const repeats = getRepeatCount();
   const sizes = useExact ? [activeBPSData.length] : parseSizes();
   if (!sizes) {
     alert("Isi n dengan angka 1 sampai 500.000, pisahkan dengan koma. Contoh: 10, 50, 120, 300");
@@ -334,8 +326,8 @@ function runTest() {
     const dataset = getDatasetForSize(n, useExact);
     const target = getTargetByScenario(dataset, scenario);
     renderTrace(dataset, target);
-    const iterData = method !== "recursive" ? measureExecutionTime(() => binarySearchIterative(dataset, target), repeats) : null;
-    const recData = method !== "iterative" ? measureExecutionTime(() => binarySearchRecursive(dataset, target), repeats) : null;
+    const iterData = method !== "recursive" ? measureExecutionTime(() => binarySearchIterative(dataset, target)) : null;
+    const recData = method !== "iterative" ? measureExecutionTime(() => binarySearchRecursive(dataset, target)) : null;
     const res = (iterData || recData).result;
     const found = res.index !== -1 ? dataset[res.index] : null;
 
@@ -353,7 +345,6 @@ function runTest() {
 
     detail = `
       <b>Pengujian Terakhir (n):</b> ${n.toLocaleString("id-ID")} wilayah<br>
-      <b>Jumlah Pengulangan:</b> ${repeats.toLocaleString("id-ID")} kali<br>
       <b>Target Penduduk Dicari:</b> ${scenario === "worst" ? "Tidak ada di array (Worst Case)" : target.toLocaleString("id-ID") + " jiwa"}<br>
       <b>Status Pencarian:</b> ${found ? `Ditemukan (${found.wilayah}, indeks ke-${res.index})` : "Data tidak ditemukan"}<br>
       <b>Jumlah Langkah:</b> ${res.steps} kali (teori maks: ⌊log₂(${n})⌋ + 1 = ${Math.floor(Math.log2(n)) + 1})
@@ -379,7 +370,6 @@ function resetResults() {
 function runAllScenarios() {
   const useExact = document.getElementById("dataModeSelect").value === "exact_bps";
   const method = document.getElementById("methodSelect").value;
-  const repeats = getRepeatCount();
   const sizes = useExact ? [activeBPSData.length] : parseSizes();
   if (!sizes) {
     alert("Isi n dengan angka 1 sampai 500.000, pisahkan dengan koma. Contoh: 10, 50, 120, 300");
@@ -399,8 +389,8 @@ function runAllScenarios() {
       const target = getTargetByScenario(dataset, scenario);
       renderTrace(dataset, target);
 
-      const iterData = method !== "recursive" ? measureExecutionTime(() => binarySearchIterative(dataset, target), repeats) : null;
-      const recData = method !== "iterative" ? measureExecutionTime(() => binarySearchRecursive(dataset, target), repeats) : null;
+      const iterData = method !== "recursive" ? measureExecutionTime(() => binarySearchIterative(dataset, target)) : null;
+      const recData = method !== "iterative" ? measureExecutionTime(() => binarySearchRecursive(dataset, target)) : null;
       const res = (iterData || recData).result;
       const found = res.index !== -1 ? dataset[res.index] : null;
 
